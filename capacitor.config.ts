@@ -20,8 +20,7 @@ const config: CapacitorConfig = {
     allowNavigation: [
       "delivery.sunrich.in",
       "sunrich-delivery.lovable.app",
-      "nxlmiovntfdsunqydrqd.supabase.co",
-      "*.supabase.co",
+      "api.sunrich.in",
       "maps.google.com",
       "www.google.com",
       "*.google.com",

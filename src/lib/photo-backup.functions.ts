@@ -3,6 +3,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { browserStorageUrl } from "@/lib/supabase-url";
 
 type IndexRow = {
   id: string; path: string; folder: string; file_name: string; taken_on: string; photo_type: string;
@@ -43,5 +44,5 @@ export const buildPhotoBackup = createServerFn({ method: "POST" })
     const { data: backupId, error: mErr } = await context.supabase.rpc("mark_photos_downloaded" as never, { p_ids: got, p_zip_path: zipPath } as never);
     if (mErr) throw new Error(mErr.message);
     const { data: signed } = await supabaseAdmin.storage.from("photo-backups").createSignedUrl(zipPath, 60 * 60);
-    return { backupId: backupId as unknown as string, zipPath, url: signed?.signedUrl ?? null, count: got.length, skipped: list.length - got.length };
+    return { backupId: backupId as unknown as string, zipPath, url: signed?.signedUrl ? browserStorageUrl(signed.signedUrl, process.env['SUPABASE_URL']) : null, count: got.length, skipped: list.length - got.length };
   });

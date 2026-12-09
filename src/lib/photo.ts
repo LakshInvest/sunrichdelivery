@@ -2,6 +2,7 @@
 // Returns the storage path stored in DB columns (photo_url columns hold paths).
 import { supabase } from "@/integrations/supabase/client";
 import { isNetworkError, isOffline, queuePhoto, queuedPhotoData } from "@/lib/offline";
+import { browserStorageUrl } from "@/lib/supabase-url";
 
 function blobToDataUrl(b: Blob): Promise<string> {
   return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(b); });
@@ -75,11 +76,11 @@ export async function uploadPhoto(file: File, userId: string, kind: string): Pro
 /** Short-lived URL for displaying a private-bucket photo path. */
 export async function photoUrl(path: string | null | undefined): Promise<string | null> {
   if (!path) return null;
-  if (path.startsWith("http") || path.startsWith("data:")) return path;
+  if (path.startsWith("http") || path.startsWith("data:") || path.startsWith("blob:")) return browserStorageUrl(path);
   const local = queuedPhotoData(path);
   if (local) return local;
   const { data } = await supabase.storage.from("operations").createSignedUrl(path, 60 * 60);
-  return data?.signedUrl ?? null;
+  return data?.signedUrl ? browserStorageUrl(data.signedUrl) : null;
 }
 
 /** Upload a data URL (e.g. signature canvas) to the operations bucket. */

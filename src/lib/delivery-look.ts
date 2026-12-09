@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { publicLoginAppearance } from "@/lib/login-appearance.functions";
+import { browserStorageUrl } from "@/lib/supabase-url";
 
 /** Delivery "App ka look" from Command Center (app_appearance, app = delivery), cached for before sign-in and offline. */
 export type DeliveryLook = Partial<Record<(typeof LOOK_TEXT_KEYS)[number], string>> & Partial<Record<(typeof LOOK_FLAG_KEYS)[number], boolean>>;
@@ -18,7 +19,7 @@ export function cleanLook(raw: unknown): DeliveryLook {
   const out: Record<string, string | boolean> = {};
   if (!raw || typeof raw !== "object") return out;
   const r = raw as Record<string, unknown>;
-  for (const k of LOOK_TEXT_KEYS) { const v = r[k]; if (typeof v === "string" && v.trim()) out[k] = v.trim(); }
+  for (const k of LOOK_TEXT_KEYS) { const v = r[k]; if (typeof v === "string" && v.trim()) out[k] = k.endsWith("_url") ? browserStorageUrl(v.trim()) : v.trim(); }
   for (const k of LOOK_FLAG_KEYS) if (typeof r[k] === "boolean") out[k] = r[k] as boolean;
   return out as DeliveryLook;
 }

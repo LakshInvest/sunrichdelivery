@@ -1,5 +1,11 @@
 # Roadmap — Sunrich Delivery
 
+## Prompt-55 — Custom Supabase browser domain
+- [x] Pin the generated browser client to the custom public URL and retain an independent Vite environment override; keys, backend data and live-site APK address unchanged.
+- [x] Repair stored storage/branding links and add api.sunrich.in to Android navigation; no rebuild for fetch/websocket traffic.
+- [x] Browser REST/photo HTTP 200, actual app signed-photo request uses api.sunrich.in, realtime websocket opens, no default-domain requests or runtime errors. Regression tests cover legacy environment values and URLs; build clean. Report saved.
+- [ ] Full sign-in verification blocked: existing QA Driver 2 is reported unregistered by the unchanged server lookup; requires a currently registered staff account. Physical Android checks and actual Lovable regeneration not run.
+
 ## Prompt-54 — Payment completion and cash hand-over
 - [x] Trace TRP/261117/0002 read-only: customer-app ₹1600 UPI receipt posted before loading, allocated to invoice; due zero skipped driver collection correctly. COD cash expectation stale; ₹880 hand-over unsupported by trip cash.
 - [x] Require recorded COD payment, eligible khata, or partial amount/reason; retain FREE/credit and sync behavior. Server end guard rejects unresolved payment.

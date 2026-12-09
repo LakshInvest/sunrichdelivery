@@ -91,7 +91,7 @@ export function SecurityTaskPage({step="home",entryId,tripId}:{step?:string;entr
  return shell(<p>{t("c.none")}</p>);
 }
 
-function HitPhoto({path}:{path:string}){return /^https?:/.test(path)?<img src={path} alt="" className="h-40 w-40 rounded-2xl object-cover"/>:<PhotoImg path={path} className="h-40 w-40 rounded-2xl object-cover"/>;}
+function HitPhoto({path}:{path:string}){return <PhotoImg path={path} className="h-40 w-40 rounded-2xl object-cover"/>;}
 type Found={kind:string;id:string;name:string;photo:string|null;sub:string|null;role:string|null};
 /** Backup only: typed mobile / plate → guard confirms the photo → logged as manual with the guard's name. */
 function ManualSearch({onPick,onError}:{onPick:(h:Hit)=>void;onError:(k:string)=>void}){
