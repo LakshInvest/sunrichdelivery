@@ -12,9 +12,9 @@ export const Route = createFileRoute("/_authenticated/loader/")({
   validateSearch: (s: Record<string, unknown>): { view?: "returns" } => (s["view"] === "returns" ? { view: "returns" } : {}),
   head: () => ({
     meta: [
-      { title: "Loading bay · Sunrich Delivery" },
+      { title: "Loading bay · Sunrich Team" },
       { name: "description", content: "Load vehicles for today's Sunrich trips." },
-      { property: "og:title", content: "Loading bay · Sunrich Delivery" },
+      { property: "og:title", content: "Loading bay · Sunrich Team" },
       { property: "og:description", content: "Load vehicles for today's Sunrich trips." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

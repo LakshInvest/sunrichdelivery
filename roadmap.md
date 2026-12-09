@@ -1,12 +1,12 @@
 # Roadmap — Sunrich Team
 
-## Prompt-56 — One Sunrich Team app
-- [ ] Rebrand visible app and Android name while preserving app id, backend URL, authentication, offline photos, push and legacy role flows.
-- [ ] Build permission-driven Home / Work / Stores or Orders / Alerts / Me shell, role switching, global search, localized dates and money, live refresh and offline safeguards.
-- [ ] Build Salesman and ASM sales, stores, ordering, team and shared order/store detail flows using existing RPCs only.
-- [ ] Build Sales desk, Finance, Allocation, Dispatch, Delivery desk, Stock, Manager and Copacker work queues and actions using existing RPCs only.
-- [ ] Restyle and retain Security gate flows; hide legacy driver/loader navigation unless those roles are present.
-- [ ] Add and run focused policy tests; check build and 390px Home / Work / Order detail for Salesman, ASM, Finance and Dispatch, then save the section-by-section report.
+## Prompt-56/57 — One Sunrich Team app
+- [x] Rebranded visible app and Android name while preserving app id, backend URL, authentication, offline photos, push and legacy role flows; new Team web/icon artwork.
+- [x] Permission-driven Home / Work / Stores or Orders / Alerts / Me shell, role switching, global search, Indian formats, live refresh and offline action safeguards.
+- [x] Salesman and ASM sales, stores, ordering, team and shared order/store detail flows using existing RPCs only. Created sole test order MFOR/26-27/00001; Sales desk sent ₹100 rate.
+- [x] Sales desk, Finance, Allocation, Dispatch, Delivery desk, Stock, Manager and Copacker screens/actions using existing RPCs only; legacy gate retained and driver/loader hidden without roles.
+- [x] 90 tests plus typecheck; 390px Salesman/ASM/Finance/Dispatch Home/Work/detail and tablet Homes checked. Report and screenshots saved.
+- [ ] Full quote → customer payment → allocation → dispatch → delivered lifecycle not exercised; no bill or receipt created. Finance/Dispatch parent-order read at quote stage returns "Cannot coerce the result to a single JSON object". Bill generation/GST workflows, delivery signature and detailed approval fields remain partial. Physical Android and Hindi/Marathi role sweeps not run.
 
 ## Prompt-55 — Custom Supabase browser domain
 - [x] Pin the generated browser client to the custom public URL and retain an independent Vite environment override; keys, backend data and live-site APK address unchanged.

@@ -18,6 +18,8 @@ import { LanguageProvider, type Lang } from "../lib/l10n";
 import { supabase } from "../integrations/supabase/client";
 import { capFontScale, initNative, registerPush } from "../lib/native";
 import { LaunchScreen, useLaunchGate } from "../components/team/launch-screen";
+import { WorkspaceProvider } from "../team/workspace";
+import { Toaster } from "sonner";
 
 function NotFoundComponent() {
   return (
@@ -84,12 +86,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
-      { title: "Sunrich Delivery" },
-      { name: "description", content: "Sunrich Delivery app for drivers, loaders and gate security." },
+      { title: "Sunrich Team" },
+      { name: "description", content: "One Sunrich Team app for sales, office, plant, delivery and gate staff." },
       { name: "author", content: "Sunrich" },
       { name: "theme-color", content: "#0D3278" },
-      { property: "og:title", content: "Sunrich Delivery" },
-      { property: "og:description", content: "Sunrich Delivery app for drivers, loaders and gate security." },
+      { property: "og:title", content: "Sunrich Team" },
+      { property: "og:description", content: "One Sunrich Team app for sales, office, plant, delivery and gate staff." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -185,7 +187,8 @@ function RootComponent() {
           <NativeBridge />
           <LaunchOverlay />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <WorkspaceProvider><Outlet /></WorkspaceProvider>
+          <Toaster position="top-center" richColors closeButton />
         </TeamLocale>
       </TeamAuthProvider>
     </QueryClientProvider>

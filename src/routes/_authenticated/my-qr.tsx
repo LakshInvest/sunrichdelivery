@@ -10,9 +10,9 @@ import { staffInitials } from "@/lib/profile-policy";
 
 export const Route = createFileRoute("/_authenticated/my-qr")({
   head: () => ({ meta: [
-    { title: "My QR · Sunrich Delivery" },
+    { title: "My QR · Sunrich Team" },
     { name: "description", content: "Your changing staff QR for the Sunrich gate." },
-    { property: "og:title", content: "My QR · Sunrich Delivery" },
+    { property: "og:title", content: "My QR · Sunrich Team" },
     { property: "og:description", content: "Your changing staff QR for the Sunrich gate." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

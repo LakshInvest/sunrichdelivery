@@ -15,7 +15,7 @@ export function LaunchScreen() {
     img.src = src;
   }, [src]);
   return (
-    <div className="launch-screen" role="status" aria-label="Sunrich Delivery" data-testid="launch-screen">
+    <div className="launch-screen" role="status" aria-label="Sunrich Team" data-testid="launch-screen">
       {photo && <div className="launch-photo" style={{ backgroundImage: `url("${photo}")` }} />}
       <div className="launch-shade" />
       {!photo && (
@@ -26,7 +26,7 @@ export function LaunchScreen() {
       )}
       <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+12vh)] flex flex-col items-center gap-1.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
         {look.launch_show_logo !== false && <img src={look.logo_url || logoWhite.url} alt="Sunrich" className="h-14 w-auto max-w-[240px] object-contain" onError={(e) => { e.currentTarget.src = logoWhite.url; }} />}
-        {look.launch_show_tagline !== false && <span className="launch-gold font-display text-sm font-extrabold tracking-[0.3em]">{lookText(look, "login_tagline", lang, "DELIVERY")}</span>}
+        {look.launch_show_tagline !== false && <span className="launch-gold font-display text-sm font-extrabold tracking-[0.3em]">{lookText(look, "login_tagline", lang, "TEAM") === "DELIVERY" ? "TEAM" : lookText(look, "login_tagline", lang, "TEAM")}</span>}
         <span className="mt-2 font-deva text-base font-semibold tracking-wide">{lookText(look, "launch_text", lang, "शुद्ध पियो, खूब जियो")}</span>
       </div>
       <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10vh)] flex justify-center"><span className="app-loader-ring" /></div>

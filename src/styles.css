@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Sunrich Delivery design system — water identity.
+ * Sunrich Team design system — water identity.
  * Brand: navy #0D3278 (primary), Delivery Gold #E0A526 (accent), light blue-grey #F4F7FB bg.
  * Headings: Plus Jakarta Sans (font-display). Body: Inter. Numbers: tabular.
  * Cards 20px, buttons/inputs 12–14px, chips fully round, soft shadows, no hard corners.
@@ -73,8 +73,9 @@
      deep navy #0B2545 only for the launch screen; aqua for icons/active tabs; gold is the Delivery accent. */
   --navy: oklch(0.34 0.127 261.6); /* #0D3278 */
   --navy-deep: oklch(0.24 0.08 250); /* #0B2545 */
-  --aqua: oklch(0.769 0.147 78.5); /* Delivery Gold accent (role label) */
-  --aqua-soft: oklch(0.962 0.04 85);
+  --aqua: oklch(0.698 0.149 236); /* Sunrich aqua #0AAAED */
+  --aqua-soft: oklch(0.955 0.026 235);
+  --gold: oklch(0.769 0.147 78.5); /* Delivery Gold only where explicitly retained */
   --background: oklch(0.975 0.006 255.5);
   --foreground: oklch(0.287 0.051 257.9);
   --card: oklch(1 0 0);
@@ -128,6 +129,23 @@
 .home-screen > .task-action:has(+ .bottom-nav) { padding-bottom: 12px; }
 .bottom-nav { flex: 0 0 auto; background: color-mix(in oklab, var(--card) 95%, transparent); border-top: 1px solid var(--border); box-shadow: var(--shadow-nav); backdrop-filter: blur(12px); }
 .chip { display: inline-flex; flex-shrink: 0; align-items: center; white-space: nowrap; border-radius: 9999px; padding: 2px 10px; font-size: 11px; font-weight: 700; line-height: 1.6; }
+.team-shell { margin-inline: auto; width: 100%; max-width: 72rem; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--background); color: var(--foreground); }
+.team-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.team-header { padding: max(env(safe-area-inset-top), 12px) 16px 16px; background: var(--navy); color: var(--primary-foreground); border-radius: 0 0 24px 24px; }
+.team-content { width: 100%; max-width: 64rem; margin-inline: auto; padding: 16px 16px 28px; }
+.team-card { display: block; min-width: 0; overflow-wrap: anywhere; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-card); }
+.team-action-card { position: sticky; bottom: 0; z-index: 10; background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-card); padding: 16px; }
+.team-footer { flex: 0 0 auto; padding: 12px 16px; background: var(--card); border-top: 1px solid var(--border); }
+.team-footer > * { width: 100%; max-width: 62rem; margin-inline: auto; }
+.team-bottom-nav { flex: 0 0 auto; padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.team-role-switch { position: relative; margin-top: 8px; display: flex; min-height: 44px; align-items: center; gap: 8px; border-radius: 12px; background: oklch(1 0 0 / 10%); padding: 8px 12px; font-size: 13px; }
+.team-icon-button { display: grid; min-height: 44px; min-width: 44px; place-items: center; border-radius: 12px; color: inherit; }
+.team-icon-button:hover { background: var(--accent); color: var(--accent-foreground); }
+.team-offline { display: flex; align-items: center; gap: 8px; background: var(--destructive); color: var(--destructive-foreground); padding: 10px 16px; font-size: 13px; font-weight: 600; }
+.team-search { display: flex; min-height: 52px; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); padding: 0 14px; box-shadow: var(--shadow-card); }
+.team-search-results { position: relative; z-index: 30; margin-top: 6px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: var(--shadow-card); }
+.team-menu-row { display: flex; min-height: 56px; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; font-size: 14px; font-weight: 600; }
+@media (min-width: 640px) { .team-header { padding-inline: 24px; } .team-content { padding: 24px; } .team-footer { padding-inline: 24px; } }
 .home-hero { background: var(--navy); color: var(--primary-foreground); border-radius: 0 0 28px 28px; padding-top: max(env(safe-area-inset-top), 20px); padding-inline: 16px; }
 .home-hero h1 { letter-spacing: 0; }
 .home-card { background: var(--card); border-radius: 24px; box-shadow: var(--shadow-card); border: 1px solid var(--border); min-width: 0; overflow-wrap: anywhere; transition: transform .1s; }
@@ -174,7 +192,7 @@
 .launch-photo { position: absolute; inset: 0; background: url("/launch-delivery.webp") center / cover no-repeat; }
 .launch-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, oklch(0 0 0 / 0.45), transparent 45%, oklch(0 0 0 / 0.35)); }
 .launch-wave { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 34vh; color: var(--secondary); }
-.launch-gold { color: var(--aqua); }
+.launch-gold { color: var(--gold); }
 @keyframes app-spin { to { transform: rotate(360deg); } }
 .app-loader-ring { width: 32px; height: 32px; border-radius: 9999px; border: 3px solid var(--secondary); border-top-color: transparent; animation: app-spin .8s linear infinite; }
 

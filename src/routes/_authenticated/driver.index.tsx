@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/driver/")({
   validateSearch: (s: Record<string, unknown>): { view?: "trips" } => (s["view"] === "trips" ? { view: "trips" } : {}),
   head: () => ({
     meta: [
-      { title: "My trips · Sunrich Delivery" },
+      { title: "My trips · Sunrich Team" },
       { name: "description", content: "Your assigned Sunrich delivery trips." },
-      { property: "og:title", content: "My trips · Sunrich Delivery" },
+      { property: "og:title", content: "My trips · Sunrich Team" },
       { property: "og:description", content: "Your assigned Sunrich delivery trips." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

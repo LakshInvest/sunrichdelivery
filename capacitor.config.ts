@@ -10,9 +10,9 @@ const hasFirebase = existsSync("android/app/google-services.json");
 
 const config: CapacitorConfig = {
   appId: "com.sunrich.delivery",
-  appName: "Sunrich Delivery",
+  appName: "Sunrich Team",
   webDir: "public",
-  appendUserAgent: `SunrichDelivery/1 push=${hasFirebase ? "on" : "off"}`,
+  appendUserAgent: `SunrichTeam/1 push=${hasFirebase ? "on" : "off"}`,
   server: {
     url: LIVE_URL,
     cleartext: false,

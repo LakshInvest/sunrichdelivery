@@ -14,4 +14,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the order and store detail leaves instead of their list parents", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/orders/8993e916-5c3c-46d5-b114-2e094df097f0").at(-1)?.routeId).toBe("/_authenticated/orders/$orderId");
+    expect(router.matchRoutes("/stores/store-1").at(-1)?.routeId).toBe("/_authenticated/stores/$storeId");
+  });
 });

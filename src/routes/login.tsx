@@ -16,10 +16,10 @@ import { useDeliveryLook, lookText } from "@/lib/delivery-look";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in · Sunrich Delivery" },
-      { name: "description", content: "Sign in to the Sunrich Delivery app with your mobile number and PIN." },
-      { property: "og:title", content: "Sign in · Sunrich Delivery" },
-      { property: "og:description", content: "Sign in to the Sunrich Delivery app with your mobile number and PIN." },
+      { title: "Sign in · Sunrich Team" },
+      { name: "description", content: "Sign in to the Sunrich Team app with your mobile number and PIN." },
+      { property: "og:title", content: "Sign in · Sunrich Team" },
+      { property: "og:description", content: "Sign in to the Sunrich Team app with your mobile number and PIN." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -127,13 +127,13 @@ function ResendRing({ seconds, onResend, label, busy }: { seconds: number; onRes
 }
 
 function Login() {
-  const [lang, setLoginLang] = useState<Lang>("hi");
+  const [lang, setLoginLang] = useState<Lang>("en");
   const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
   const appearance = useLoginAppearance();
   const look = useDeliveryLook();
   const viewport = useRef<HTMLElement>(null);
   useEffect(() => {
-    // One app language for every role: the language last chosen on this device, else Hindi.
+    // One app language for every role: the language last chosen on this device, else English.
     try { const saved = localStorage.getItem("sunrich_lang"); if (saved === "en" || saved === "hi" || saved === "mr") setLoginLang(saved); } catch { /* Hindi */ }
     document.body.classList.add("delivery-login-body");
     void setLoginStatusBar(true);
@@ -485,14 +485,14 @@ function Login() {
         {appearance.showLogo && <div className="login-photo-brand">
           <img src={appearance.logo} alt="Sunrich" className="login-wordmark"
             onError={(event) => { if (event.currentTarget.getAttribute("src") !== appearance.fallbackLogo) event.currentTarget.src = appearance.fallbackLogo; }} />
-          {look.login_show_tagline !== false && <p className="login-delivery-label">{lookText(look, "login_tagline", lang, "DELIVERY")}</p>}
+          {look.login_show_tagline !== false && <p className="login-delivery-label">{lookText(look, "login_tagline", lang, "TEAM") === "DELIVERY" ? "TEAM" : lookText(look, "login_tagline", lang, "TEAM")}</p>}
         </div>}
       </div>
       <section className="login-sheet" aria-label="Sign in">
         <div>
           {step === "mobile" && (
             <div key="mobile" className="text-center">
-              <h1 className="font-display text-2xl font-bold text-foreground">Sunrich Delivery</h1>
+              <h1 className="font-display text-2xl font-bold text-foreground">Sunrich Team</h1>
               <p className="mt-1 text-sm text-muted-foreground">{t("login.subtitle")}</p>
               <form
                 onSubmit={(e) => {
@@ -512,8 +512,7 @@ function Login() {
                     value={formatted(mobile.replace(/\D/g, ""))}
                     onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     size={11}
-                    style={{ width: "11ch" }}
-                    className="bg-transparent py-3.5 text-left text-xl font-semibold tabular-nums text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/50"
+                    className="w-[11ch] bg-transparent py-3.5 text-left text-xl font-semibold tabular-nums text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/50"
                     placeholder="98765 43210"
                     required
                   />

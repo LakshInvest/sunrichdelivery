@@ -24,5 +24,5 @@ export function MainAction({ children, onClick, disabled, danger }: { children: 
   return <Button className="h-16 w-full whitespace-normal text-xl font-bold" variant={danger ? "destructive" : "default"} onClick={onClick} disabled={disabled || uploading}>{uploading ? t("c.photoUploading") : children}</Button>;
 }
 export function taskHead(title: string, description: string) {
-  return { meta: [{ title: `${title} · Sunrich Delivery` }, { name: "description", content: description }, { property: "og:title", content: `${title} · Sunrich Delivery` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
+  return { meta: [{ title: `${title} · Sunrich Team` }, { name: "description", content: description }, { property: "og:title", content: `${title} · Sunrich Team` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
 }

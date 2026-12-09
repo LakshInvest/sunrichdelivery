@@ -91,6 +91,7 @@ export async function setLoginStatusBar(login: boolean) {
 
 /** Register for FCM and save the token. Skipped (with a log) when google-services.json was not bundled. */
 export async function registerPush(language: string) {
+  try { if (localStorage.getItem("sunrich.team.push") === "off") return; } catch { /* Default is enabled. */ }
   if (!isNative() || pushRegistered) return;
   if (!pushConfigured()) {
     console.info("[native] push skipped: google-services.json not bundled in this build");
@@ -117,8 +118,8 @@ export async function registerPush(language: string) {
     });
     await PushNotifications.addListener("registrationError", (err) => console.warn("[native] push registration error", err));
     await PushNotifications.addListener("pushNotificationActionPerformed", (a) => {
-      const d = (a.notification.data ?? {}) as { route?: string; trip_id?: string };
-      go(d.route ?? (d.trip_id ? `/driver/${d.trip_id}` : "/"));
+      const d = (a.notification.data ?? {}) as { route?: string; trip_id?: string; order_id?: string };
+      go(d.route ?? (d.order_id ? `/orders/${d.order_id}` : d.trip_id ? `/driver/${d.trip_id}` : "/alerts"));
     });
     await PushNotifications.register();
   } catch (e) {
@@ -156,7 +157,7 @@ export async function startTripMode(
     const id = await Bg.addWatcher(
       {
         backgroundTitle: "Trip in progress",
-        backgroundMessage: "Sunrich Delivery is sharing your location for this trip only.",
+        backgroundMessage: "Sunrich Team is sharing your location for this trip only.",
         requestPermissions: true,
         stale: false,
         distanceFilter: 25,

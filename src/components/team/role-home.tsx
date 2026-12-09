@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/l10n";
 import { useTeamAuth } from "@/lib/team-auth";
 import { AvatarLink } from "@/components/team/ui";
+import { TeamBottomNav } from "@/team/shell";
 
 const locales = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" } as const;
 
@@ -18,28 +19,9 @@ export function roleTabs(role: TabRole): Omit<RoleTab, "label">[] {
   return [{ key: "gate", icon: ScanLine, to: "/security" }, { key: "register", icon: BookOpen, to: "/security/$step", params: { step: "register" } }, { key: "profile", icon: UserRound, to: "/profile" }];
 }
 
-/** Customer-app BottomNav, shown only on role home tabs (never on inner task pages). */
-export function BottomNav({ role, active }: { role: TabRole; active: string }) {
-  const { t } = useLang();
-  return (
-    <nav className="bottom-nav" aria-label={t("sec.menu")} data-testid="bottom-nav">
-      <div className="mx-auto flex max-w-md">
-        {roleTabs(role).map(({ key, icon: Icon, to, search, params }) => {
-          const on = key === active;
-          return (
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <Link key={key} to={to as any} search={(search ?? {}) as any} params={(params ?? {}) as any} aria-current={on ? "page" : undefined}
-              className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors ${on ? "font-bold text-secondary" : "font-medium text-muted-foreground"}`}>
-              <span className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-all ${on ? "-translate-y-0.5 bg-secondary/15 shadow-sm" : ""}`}>
-                <Icon className="h-6 w-6" fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.2 : 0} strokeWidth={on ? 2.4 : 1.8} aria-hidden />
-              </span>
-              <span className="whitespace-nowrap">{t(`tab.${key}`)}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
-  );
+/** Legacy role homes use the same five-tab Team navigation as the new office screens. */
+export function BottomNav({ active }: { role: TabRole; active: string }) {
+  return <TeamBottomNav active={active === "profile" ? "me" : "work"} />;
 }
 
 /** One line summary tiles under the header so a home never looks empty. */

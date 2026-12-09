@@ -11,12 +11,12 @@ import { isNative, takeNativePhoto, haptic } from "@/lib/native";
 import { Link } from "@tanstack/react-router";
 import { Camera, UserRound } from "lucide-react";
 import { useTeamAuth } from "@/lib/team-auth";
-import appIcon from "@/assets/sunrich-delivery-final.png.asset.json";
+import appIcon from "@/assets/sunrich-team-icon.png.asset.json";
 
 /** Uploaded Delivery identity, shared by every in-app brand icon. */
 export function BrandLogo({ className = "h-8" }: { tone?: "navy" | "white"; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={appIcon.url} alt="Sunrich Delivery" className={`${className} w-auto object-contain`} />;
+  return <img src={appIcon.url} alt="Sunrich Team" className={`${className} w-auto object-contain`} />;
 }
 
 /** Tiny bottle that fills with water — the app's loader. Water is clipped to the bottle. */

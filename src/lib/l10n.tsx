@@ -68,7 +68,7 @@ const en: Dict = {
   "dx.al.sos": "SOS",
   "dr.stopAdded": "New stop added to your trip: {list}",
   // login
-  "login.title": "Sunrich Delivery",
+  "login.title": "Sunrich Team",
   "login.subtitle": "Sign in with your mobile number",
   "login.mobile": "Mobile number",
   "login.pin": "4-digit PIN",
@@ -96,7 +96,7 @@ const en: Dict = {
   "err.otp_mismatch": "That code didn't match. Try again.",
   "err.pin_not_set": "No PIN is set on this number yet. Continue with the code instead.",
   "err.invalid_mobile": "Enter a valid 10-digit mobile number.",
-  "err.not_registered": "This number is not registered. Ask your supervisor to register it.",
+  "err.not_registered": "This app is for Sunrich staff. Ask your supervisor to register your staff number.",
   "err.wrong_pin": "Wrong PIN. {n} attempt(s) left.",
   "err.locked": "PIN locked. Try after 15 minutes or ask your supervisor to unlock it.",
   "err.pin_locked": "PIN locked. Try after 15 minutes or ask your supervisor to unlock it.",
@@ -112,7 +112,7 @@ const en: Dict = {
   "err.otp_send_failed": "Could not send the code. Try again.",
   "err.too_many_codes": "Too many codes requested. Try again in a few minutes.",
   // common
-  "c.appName": "Sunrich Delivery",
+  "c.appName": "Sunrich Team",
   "c.loading": "Loading…",
   "c.save": "Save",
   "c.submit": "Submit",
@@ -144,7 +144,7 @@ const en: Dict = {
   "empty.loadToday": "No trip to load today", "empty.noStaff": "No staff to call", "empty.inside": "Nobody is inside right now", "empty.found": "Nothing found", "empty.stops": "No stops on this trip", "empty.tripCustomers": "No customers on this trip", "empty.noMatch": "No customer found",
   // home
   "home.greeting": "Hello, {name}",
-  "home.sub": "Sunrich Delivery app",
+  "home.sub": "Sunrich Team app",
   "home.yourRoles": "{roles}",
   "home.driverCard": "Driver",
   "home.driverCardSub": "Trips, deliveries, collections",
@@ -157,7 +157,7 @@ const en: Dict = {
   "tab.today": "Today", "tab.trips": "Trips", "tab.profile": "Profile", "tab.load": "Load", "tab.returns": "Returns", "tab.gate": "Gate", "tab.register": "Register",
   "list.today": "Today", "list.old": "Older", "sum.today": "Today's summary", "sum.open": "Open trips", "sum.done": "Done today", "sum.returns": "To unload", "sum.stopsLeft": "Stops left",
   "ld.noReturns": "No vehicle is waiting to unload", "dr.noTripsToday": "No trip for you today", "dr.noOld": "No older trips",
-  "profile.about": "About", "profile.aboutText": "Sunrich Delivery for drivers, loaders and gate security.", "sec.peopleIn": "People inside",
+  "profile.about": "About", "profile.aboutText": "Sunrich Team for drivers, loaders and gate security.", "sec.peopleIn": "People inside",
   "role.DRIVER": "Driver", "role.LOADER": "Loader", "role.SECURITY": "Security", "role.DISPATCH": "Dispatch", "role.ACCOUNTS": "Accounts", "role.ADMIN": "Admin", "role.CASHIER": "Cashier", "role.STORE": "Store",
   "login.setPinTitle": "Set your 4-digit PIN",
   "login.setPinHint": "Next time on this phone you only need this PIN.",
@@ -641,7 +641,7 @@ const hi: Dict = {
   "dx.al.stop_removed": "स्टॉप हटाया गया",
   "dx.al.sos": "SOS",
   "dr.stopAdded": "आपकी ट्रिप में नया स्टॉप जुड़ा: {list}",
-  "login.title": "सनरिच डिलीवरी",
+  "login.title": "सनरिच टीम",
   "login.subtitle": "मोबाइल नंबर से लॉगिन करें",
   "login.mobile": "मोबाइल नंबर",
   "login.pin": "4 अंकों का PIN",
@@ -684,7 +684,7 @@ const hi: Dict = {
   "err.otp_expired": "कोड समाप्त हो गया। नया कोड भेजें।",
   "err.otp_send_failed": "कोड नहीं भेजा जा सका। फिर कोशिश करें।",
   "err.too_many_codes": "बहुत ज़्यादा कोड माँगे गए। कुछ मिनट बाद कोशिश करें।",
-  "c.appName": "सनरिच डिलीवरी",
+  "c.appName": "सनरिच टीम",
   "c.loading": "लोड हो रहा है…",
   "c.save": "सेव",
   "c.submit": "जमा करें",
@@ -715,7 +715,7 @@ const hi: Dict = {
   "c.removePhoto": "फ़ोटो हटाएँ", "pf.change": "फ़ोटो बदलें", "pf.adjust": "फ़ोटो ठीक करें", "pf.zoom": "ज़ूम", "pf.rotate": "घुमाएँ", "pf.save": "सेव करें", "pf.saved": "फ़ोटो बदल गई", "pf.nameNote": "नाम बदलना हो तो ऑफिस से कहें", "c.techDetails": "तकनीकी जानकारी", "c.copy": "कॉपी",
   "empty.loadToday": "आज कोई ट्रिप लोड करनी नहीं", "empty.noStaff": "फ़ोन करने के लिए कोई स्टाफ़ नहीं", "empty.inside": "अभी अंदर कोई नहीं है", "empty.found": "कुछ नहीं मिला", "empty.stops": "इस ट्रिप में कोई स्टॉप नहीं", "empty.tripCustomers": "इस ट्रिप में कोई ग्राहक नहीं", "empty.noMatch": "कोई ग्राहक नहीं मिला",
   "home.greeting": "नमस्ते, {name}",
-  "home.sub": "सनरिच डिलीवरी ऐप",
+  "home.sub": "सनरिच टीम ऐप",
   "home.yourRoles": "{roles}",
   "home.driverCard": "ड्राइवर",
   "home.driverCardSub": "ट्रिप, डिलीवरी, वसूली",
@@ -728,7 +728,7 @@ const hi: Dict = {
   "tab.today": "आज", "tab.trips": "ट्रिप", "tab.profile": "प्रोफ़ाइल", "tab.load": "लोड", "tab.returns": "वापसी", "tab.gate": "गेट", "tab.register": "रजिस्टर",
   "list.today": "आज", "list.old": "पुराने", "sum.today": "आज का सारांश", "sum.open": "खुली ट्रिप", "sum.done": "आज पूरी", "sum.returns": "उतारना है", "sum.stopsLeft": "बाकी स्टॉप",
   "ld.noReturns": "कोई गाड़ी माल उतारने के लिए नहीं है", "dr.noTripsToday": "आज आपकी कोई ट्रिप नहीं है", "dr.noOld": "कोई पुरानी ट्रिप नहीं",
-  "profile.about": "ऐप के बारे में", "profile.aboutText": "ड्राइवर, लोडर और गेट सुरक्षा के लिए सनरिच डिलीवरी।", "sec.peopleIn": "अंदर मौजूद लोग",
+  "profile.about": "ऐप के बारे में", "profile.aboutText": "ड्राइवर, लोडर और गेट सुरक्षा के लिए सनरिच टीम।", "sec.peopleIn": "अंदर मौजूद लोग",
   "role.DRIVER": "ड्राइवर", "role.LOADER": "लोडर", "role.SECURITY": "सिक्योरिटी", "role.DISPATCH": "डिस्पैच", "role.ACCOUNTS": "अकाउंट्स", "role.ADMIN": "एडमिन", "role.CASHIER": "कैशियर", "role.STORE": "स्टोर",
   "login.setPinTitle": "अपना 4 अंकों का PIN बनाएँ",
   "login.setPinHint": "अगली बार इस फ़ोन पर सिर्फ़ यह PIN लगेगा।",
@@ -1206,7 +1206,7 @@ const mr: Dict = {
   "dx.al.stop_removed": "स्टॉप काढला",
   "dx.al.sos": "SOS",
   "dr.stopAdded": "तुमच्या ट्रिपमध्ये नवीन स्टॉप जोडला: {list}",
-  "login.title": "सनरिच डिलिव्हरी",
+  "login.title": "सनरिच टीम",
   "login.subtitle": "मोबाइल नंबर ने साइन इन करा",
   "login.mobile": "मोबाइल नंबर",
   "login.pin": "4 अंकांचा PIN",
@@ -1249,7 +1249,7 @@ const mr: Dict = {
   "err.otp_expired": "कोड कालबाह्य झाला. नवीन कोड पाठवा.",
   "err.otp_send_failed": "कोड पाठवता आला नाही. पुन्हा प्रयत्न करा.",
   "err.too_many_codes": "बरेच कोड मागितले. काही मिनिटांनी पुन्हा प्रयत्न करा.",
-  "c.appName": "सनरिच डिलिव्हरी",
+  "c.appName": "सनरिच टीम",
   "c.loading": "लोड होत आहे…",
   "c.save": "सेव्ह",
   "c.submit": "सबमिट",
@@ -1280,7 +1280,7 @@ const mr: Dict = {
   "c.removePhoto": "फोटो काढा", "pf.change": "फोटो बदला", "pf.adjust": "फोटो जुळवा", "pf.zoom": "झूम", "pf.rotate": "फिरवा", "pf.save": "सेव्ह करा", "pf.saved": "फोटो बदलला", "pf.nameNote": "नाव बदलायचे असल्यास ऑफिसला सांगा", "c.techDetails": "तांत्रिक माहिती", "c.copy": "कॉपी",
   "empty.loadToday": "आज लोड करायची ट्रिप नाही", "empty.noStaff": "फोन करण्यासाठी कोणताही स्टाफ नाही", "empty.inside": "सध्या आत कोणी नाही", "empty.found": "काहीही सापडले नाही", "empty.stops": "या ट्रिपमध्ये कोणताही स्टॉप नाही", "empty.tripCustomers": "या ट्रिपमध्ये कोणताही ग्राहक नाही", "empty.noMatch": "कोणताही ग्राहक सापडला नाही",
   "home.greeting": "नमस्कार, {name}",
-  "home.sub": "सनरिच डिलिव्हरी अ‍ॅप",
+  "home.sub": "सनरिच टीम अ‍ॅप",
   "home.yourRoles": "{roles}",
   "home.driverCard": "ड्रायव्हर",
   "home.driverCardSub": "ट्रिप, डिलिव्हरी, वसुली",
@@ -1293,7 +1293,7 @@ const mr: Dict = {
   "tab.today": "आज", "tab.trips": "ट्रिप", "tab.profile": "प्रोफाइल", "tab.load": "लोड", "tab.returns": "परतावा", "tab.gate": "गेट", "tab.register": "नोंदवही",
   "list.today": "आज", "list.old": "जुने", "sum.today": "आजचा सारांश", "sum.open": "चालू ट्रिप", "sum.done": "आज पूर्ण", "sum.returns": "उतरवायचे", "sum.stopsLeft": "बाकी स्टॉप",
   "ld.noReturns": "माल उतरवण्यासाठी कोणतीही गाडी नाही", "dr.noTripsToday": "आज तुमची कोणतीही ट्रिप नाही", "dr.noOld": "जुनी ट्रिप नाही",
-  "profile.about": "ॲपबद्दल", "profile.aboutText": "ड्रायव्हर, लोडर आणि गेट सुरक्षेसाठी सनरिच डिलिव्हरी.", "sec.peopleIn": "आत असलेले लोक",
+  "profile.about": "ॲपबद्दल", "profile.aboutText": "ड्रायव्हर, लोडर आणि गेट सुरक्षेसाठी सनरिच टीम.", "sec.peopleIn": "आत असलेले लोक",
   "role.DRIVER": "ड्रायव्हर", "role.LOADER": "लोडर", "role.SECURITY": "सुरक्षा", "role.DISPATCH": "डिस्पॅच", "role.ACCOUNTS": "अकाउंट्स", "role.ADMIN": "ॲडमिन", "role.CASHIER": "कॅशियर", "role.STORE": "स्टोअर",
   "login.setPinTitle": "तुमचा 4 अंकी PIN ठरवा",
   "login.setPinHint": "पुढच्या वेळी या फोनवर फक्त हा PIN लागेल.",
@@ -1742,10 +1742,10 @@ export function LanguageProvider({
   children: ReactNode;
 }) {
   const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof window === "undefined") return "hi";
+    if (typeof window === "undefined") return "en";
     const stored = window.localStorage.getItem(LANG_KEY) as Lang | null;
     if (stored === "en" || stored === "hi" || stored === "mr") return stored;
-    return initialLang ?? "hi";
+    return initialLang ?? "en";
   });
 
   // The language picked on this device (login screen chips) wins over the saved
