@@ -1,4 +1,12 @@
-# Roadmap — Sunrich Delivery
+# Roadmap — Sunrich Team
+
+## Prompt-56 — One Sunrich Team app
+- [ ] Rebrand visible app and Android name while preserving app id, backend URL, authentication, offline photos, push and legacy role flows.
+- [ ] Build permission-driven Home / Work / Stores or Orders / Alerts / Me shell, role switching, global search, localized dates and money, live refresh and offline safeguards.
+- [ ] Build Salesman and ASM sales, stores, ordering, team and shared order/store detail flows using existing RPCs only.
+- [ ] Build Sales desk, Finance, Allocation, Dispatch, Delivery desk, Stock, Manager and Copacker work queues and actions using existing RPCs only.
+- [ ] Restyle and retain Security gate flows; hide legacy driver/loader navigation unless those roles are present.
+- [ ] Add and run focused policy tests; check build and 390px Home / Work / Order detail for Salesman, ASM, Finance and Dispatch, then save the section-by-section report.
 
 ## Prompt-55 — Custom Supabase browser domain
 - [x] Pin the generated browser client to the custom public URL and retain an independent Vite environment override; keys, backend data and live-site APK address unchanged.
