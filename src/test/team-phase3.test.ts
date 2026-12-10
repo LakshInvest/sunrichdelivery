@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { autoMapping, normaliseRows, parseBankDate, parseAmount, matchCandidates, type RecoRow } from "@/team/bank-policy";
+import { canCancelInvoice, validNoteLines } from "@/team/billing-policy";
+import { chequeActionAllowed } from "@/team/treasury-policy";
+import { buildMoveBills, validateMove, toAllocations } from "@/team/reallocation-policy";
+import { exportMatrix } from "@/team/exports";
+import { allocationDraftKey, validAllocationDraft } from "@/team/allocation-draft";
+import { mayOpenTeamPath } from "@/team/policy";
+describe("existing CC financial rules",()=>{
+ it("keeps credit/debit and Indian amounts during statement normalization",()=>{const headers=["Date","Credit","Debit","Reference"];expect(normaliseRows([headers,["10/12/2026","1,23,456.00","","UTR1"]],autoMapping(headers,0))).toEqual([{txn_date:"2026-12-10",value_date:null,narration:null,ref_no:"UTR1",credit:123456,debit:null,balance:null}]);});
+ it("rejects invalid bank dates rather than shifting transactions",()=>{expect(parseBankDate("31/02/2026")).toBeNull();expect(parseBankDate("10-Dec-2026")).toBe("2026-12-10");});
+ it("does not parse invalid amounts as zero",()=>{expect(parseAmount("bad")).toBeNull();expect(parseAmount("₹500 Cr")).toBe(500);});
+ it("keeps candidates pending and within seven days",()=>{const rows=[{receipt_id:"ok",receipt_date:"2026-12-03",amount:500,reco_status:"pending"},{receipt_id:"old",receipt_date:"2026-12-02",amount:500,reco_status:"pending"},{receipt_id:"matched",receipt_date:"2026-12-10",amount:500,reco_status:"matched"}] as RecoRow[];expect(matchCandidates(rows,{txn_date:"2026-12-10",credit:500}).map(r=>r.receipt_id)).toEqual(["ok"]);});
+ it("does not cancel a bill while a GST document remains generated",()=>{expect(canCancelInvoice({status:"issued",einv_status:"generated"},"dispatched")).toBe(false);expect(canCancelInvoice({status:"issued",ewb_status:"generated"},"dispatched")).toBe(false);});
+ it("does not cancel delivered or closed order bills",()=>{expect(canCancelInvoice({status:"issued"},"delivered")).toBe(false);expect(canCancelInvoice({status:"issued"},"closed")).toBe(false);expect(canCancelInvoice({status:"issued"},"dispatched")).toBe(true);});
+ it("excludes FREE quantities from note items and rejects overbilling",()=>{const lines=[{id:"paid",qty:3,unit_price:100},{id:"free",qty:1,unit_price:0}];expect(validNoteLines(lines,{free:1})).toBe(false);expect(validNoteLines(lines,{paid:4})).toBe(false);expect(validNoteLines(lines,{paid:1})).toBe(true);});
+ it("uses the CC pending/deposited cheque state flow",()=>{expect(chequeActionAllowed("pending","deposit")).toBe(true);expect(chequeActionAllowed("pending","clear")).toBe(false);expect(chequeActionAllowed("deposited","clear")).toBe(true);expect(chequeActionAllowed("cleared","bounce")).toBe(false);});
+ it("adds current allocation back to a bill's room when reallocating",()=>{const bills=buildMoveBills([{ref_id:"bill",ref_no:"I1",kind:"invoice",bill_date:"2026-12-10",balance:100}],[{ref_id:"bill",ref_no:"I1",kind:"invoice",bill_date:"2026-12-10",amount:200}]);expect(validateMove(bills,{bill:300},300,"Wrong bill")).toBeNull();expect(validateMove(bills,{bill:301},301,"Wrong bill")).toBe("overBill");});
+ it("reallocation keeps opening and invoice target contracts separate",()=>{const bills=buildMoveBills([{ref_id:"opening",ref_no:"OB",kind:"opening",bill_date:"2026-12-10",balance:300}],[]);expect(toAllocations(bills,{opening:100})).toEqual([{opening_id:"opening",amount:100}]);expect(validateMove(bills,{opening:100},100,"")).toBe("reason");});
+});
+it("exports stored values without recalculating finance totals",()=>{expect(exportMatrix([{line_total:480,free:true,ref:"=1+1"}],[{key:"line_total",label:"Total"},{key:"free",label:"Free"},{key:"ref",label:"Ref"}])).toEqual([["Total","Free","Ref"],[480,true,"=1+1"]]);});
+it("allocation drafts remain user/order scoped and reject changed line quantities",()=>{expect(allocationDraftKey("one","order")).not.toBe(allocationDraftKey("two","order"));const d={lines:[{id:"line",qty:3}],splits:[{line_id:"line",unit_id:"plant",qty:3}],note:""};expect(validAllocationDraft(d,[{id:"line",qty:3}])).toBe(true);expect(validAllocationDraft(d,[{id:"line",qty:4}])).toBe(false);});
+it("new financial pages never grant access from a Manager role name",()=>{for(const path of ["/bank-statements","/cash","/cheques","/tally","/statements/id"]) {expect(mayOpenTeamPath(path,"DIRECTOR",["DIRECTOR"],{finance:"hidden"})).toBe(false);expect(mayOpenTeamPath(path,"FINANCE",["FINANCE"],{finance:"view"})).toBe(true);}});

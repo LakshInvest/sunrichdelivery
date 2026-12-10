@@ -1,0 +1,13 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { asRows,errorMessage,rpc } from "@/team/rpc";
+import { monthRange } from "@/team/format";
+import { useWorkspace } from "@/team/workspace";
+import { ExportControls } from "@/team/export-controls";
+import { TeamButton,TeamEmpty,TeamError,TeamField,TeamInput,TeamShell } from "@/team/shell";
+export function SchemeReportPage() {
+  const {permissions}=useWorkspace();const [range,setRange]=useState(monthRange("thisMonth"));const [scheme,setScheme]=useState<string|null>(null);const [rows,setRows]=useState<Record<string,unknown>[]>([]);const [error,setError]=useState<string|null>(null);
+  const load=useCallback(async()=>{try{setRows(asRows(await rpc(scheme?"cc_scheme_report_orders":"cc_scheme_report",{p_from:range.from,p_to:range.to,...(scheme?{p_scheme_id:scheme}:{})})));setError(null);}catch(e){setError(errorMessage(e));}},[scheme,range.from,range.to]);useEffect(()=>{void load();},[load]);
+  const columns=Object.keys(rows[0]??{}).filter(k=>!k.endsWith("_id")).map(key=>({key,label:key.replaceAll("_"," ")}));
+  return <TeamShell title="Scheme usage report" back active="work" onRefresh={load}>{error&&<TeamError message={error}/>}<div className="grid grid-cols-2 gap-3"><TeamField label="From"><TeamInput type="date" value={range.from} onChange={e=>setRange({...range,from:e.target.value})}/></TeamField><TeamField label="To"><TeamInput type="date" value={range.to} onChange={e=>setRange({...range,to:e.target.value})}/></TeamField></div>{scheme&&<TeamButton className="my-4" variant="outline" onClick={()=>setScheme(null)}>All schemes</TeamButton>}<ExportControls name="scheme-report" title="Scheme usage" rows={rows} columns={columns} allowed={permissions.includes("reports:export")} scope="Filtered records"/><div className="grid gap-3">{rows.map((r,i)=><article className="team-card p-4" key={i}><dl className="grid gap-2">{columns.map(c=><div key={c.key} className="flex justify-between gap-3 text-sm"><dt className="text-muted-foreground">{c.label}</dt><dd className="min-w-0 break-words text-right">{String(r[c.key]??"—")}</dd></div>)}</dl>{typeof r["scheme_id"]==="string"&&<TeamButton variant="outline" className="mt-3" onClick={()=>setScheme(String(r["scheme_id"]))}>Scheme orders</TeamButton>}{typeof r["order_id"]==="string"&&<Link to="/orders/$orderId" params={{orderId:r["order_id"]}} className="mt-3 block min-h-12 font-semibold text-primary">Order details</Link>}</article>)}</div>{!rows.length&&<TeamEmpty title="No scheme usage"/>}</TeamShell>;
+}

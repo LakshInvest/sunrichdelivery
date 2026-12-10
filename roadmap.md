@@ -1,5 +1,13 @@
 # Roadmap — Sunrich Team
 
+## Phase 3 — Close remaining CC gaps safely
+- [x] Checked accessible workspace projects and local QA/staging configuration; no isolated Sunrich environment was discovered. Supabase environment inspection is refused with SUPABASE_FORBIDDEN. Production lifecycle writes remain blocked.
+- [x] Compared CC source contracts and implemented bank upload/matching, cash/cheque actions, receipt cancellation/reallocation/history, opening imports/jars, invoice cancellation/notes, fleet records, role administration, customer statements, scheme drill-down and Excel/PDF/Tally exports. Full parity remains partial; commercial CRUD and other gaps are explicitly listed in the Phase 3 report. No business writes or schema changes were submitted.
+- [x] 148 tests pass across 33 files; latest build passes. Nine authorized roles exercised in 104 read-only visits at 390/430/820px: 89 loaded-state checks confirmed, 15 timing-inconclusive; no overflow, alerts or runtime errors observed. Real report Excel/PDF downloads verified. Driver/Loader still unregistered; separate Stock/OUTLET/admin and physical Android unavailable.
+- [x] Delivered the Phase 3 CC vs Team matrix and exact partial-implementation/deployment notes.
+- [ ] Full lifecycle, financial/stock writes and integration validation: blocked by no discovered isolated environment, missing authorized fixtures, and forbidden Supabase management access.
+- [ ] Administrative live verification and remaining commercial administration: no authorized settings/super-admin account is available; OUTLET/separate Stock and physical Android verification need assigned accounts/hardware.
+
 ## Phase 2 — Command Center parity and safe verification
 - [x] Audited CC contracts; added customer create/edit/assignment/approval/documents, manual receipt allocation, opening balances, reconciliation, bill details/PDF actions, notes decisions, configured GST actions, ticket create/attachments, and 23 backend-defined reports. Parity is partial, not complete.
 - [x] Fixed Finance receipt access, nested-route gates, aggregated product stock checks, invoiced-part allocation lock, dispatch stage guard and delivery upload guard. No schema, permissions, settings or business records changed.

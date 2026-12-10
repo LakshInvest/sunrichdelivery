@@ -11,9 +11,17 @@ export const RECORD_MODULES = [
   { key: "notes", title: "Credit / debit notes", path: "/notes", tab: "bills" },
   { key: "receipts", title: "Receipts", path: "/receipts", tab: "bills" },
   { key: "reconciliation", title: "Reconciliation", path: "/reconciliation", tab: "finance" },
+  { key: "bank-statements", title: "Bank statements", path: "/bank-statements", tab: "finance" },
+  { key: "cash", title: "Cash", path: "/cash", tab: "finance" },
+  { key: "cheques", title: "Cheques", path: "/cheques", tab: "finance" },
+  { key: "tally", title: "Tally export", path: "/tally", tab: "finance" },
+  { key: "fleet", title: "Fleet", path: "/fleet", tab: "dispatch" },
+  { key: "role-admin", title: "Role administration", path: "/role-admin", tab: "settings" },
   { key: "opening-balances", title: "Opening balances", path: "/opening-balances", tab: "finance" },
+  { key: "opening-import", title: "Import openings / jars", path: "/opening-import", tab: "finance" },
   { key: "tickets", title: "Tickets", path: "/tickets", tab: "tickets" },
   { key: "reports", title: "Reports", path: "/reports", tab: "reports" },
+  { key: "scheme-report", title: "Scheme usage report", path: "/scheme-report", tab: "reports" },
   { key: "all-orders", title: "All orders", path: "/all-orders", tab: "all_orders" },
 ] as const;
 export function availableModules(tabs: Tabs) { return RECORD_MODULES.filter((module) => visible(tabs, module.tab) || (module.key === "receipts" && visible(tabs, "finance"))); }

@@ -10,5 +10,5 @@ it("blocks direct visits to hidden modules even for a Manager role area", () => 
   expect(mayOpenTeamPath("/bills", "FINANCE", ["FINANCE"], { bills: "view" })).toBe(true);
 });
 it("exposes receipt and reconciliation work through an authorized Finance tab", () => {
-  expect(availableModules({ finance: "edit", bills: "hidden" }).map((module) => module.key)).toEqual(["receipts", "reconciliation", "opening-balances"]);
+  expect(availableModules({ finance: "edit", bills: "hidden" }).map((module) => module.key)).toEqual(["receipts", "reconciliation", "bank-statements", "cash", "cheques", "tally", "opening-balances", "opening-import"]);
 });

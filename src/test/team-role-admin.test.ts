@@ -1,0 +1,6 @@
+import {expect,it} from "vitest";
+import {rolePayload,roleCanChange,type RoleForm,type AdminRole} from "@/team/role-policy";
+const form:RoleForm={name:" Accounts ",name_hi:null,name_mr:null,description:null,is_active:false,plant_scope:"own",tabs:{finance:"edit"},extras:["reconcile","reconcile"]};
+it("preserves the existing CC built-in ADMIN safety rules without granting caller access",()=>{const p=rolePayload(form,"ADMIN");expect(p.tabs["settings"]).toBe("delete");expect(p.is_active).toBe(true);expect(p.extras).toEqual(["reconcile"]);expect(roleCanChange(null,false,{settings:"delete"},["settings:edit"])).toBe(false);});
+it("requires assigned settings access and actual write permission",()=>{expect(roleCanChange(null,true,{settings:"hidden"},["settings:edit"])).toBe(false);expect(roleCanChange(null,true,{settings:"edit"},[])).toBe(false);expect(roleCanChange(null,true,{settings:"edit"},["settings:edit"])).toBe(true);});
+it("never edits Team fixed roles through CC role administration",()=>{expect(roleCanChange({app:"team"} as AdminRole,true,{settings:"delete"},["roles:edit"])).toBe(false);});

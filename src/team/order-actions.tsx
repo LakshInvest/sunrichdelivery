@@ -14,6 +14,8 @@ import { allocationComplete, allocationParts, allocationStockSufficient, dispatc
 import { asRows, errorMessage, numeric, rpc, table } from "@/team/rpc";
 import { TeamButton, TeamChips, TeamError, TeamField, TeamInput, TeamSelect, TeamTextarea, useOnlineAction } from "@/team/shell";
 
+import { allocationDraftKey, validAllocationDraft } from "@/team/allocation-draft";
+
 function ActionError({ error }: { error: string | null }) { return error ? <p role="alert" className="mt-3 break-words rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{error}</p> : null; }
 
 export function QuoteForm({ order, onSaved }: { order: TeamOrder; onSaved: () => Promise<void> }) {
@@ -52,6 +54,11 @@ export function AllocationForm({ order, onSaved }: { order: TeamOrder; onSaved: 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [partsLocked, setPartsLocked] = useState(true);
+  const [draftReady, setDraftReady] = useState(false);
+  const lineFingerprint = JSON.stringify(order.lines.map(line=>({id:line.id,qty:line.qty})));
+  const draftKey = staff?.id ? allocationDraftKey(staff.id,order.id) : null;
+  useEffect(()=>{setDraftReady(false);if(!draftKey)return;try{const raw=sessionStorage.getItem(draftKey);const parsed:unknown=raw?JSON.parse(raw):null;if(validAllocationDraft(parsed,order.lines)){setSplits(parsed.splits);setNote(parsed.note);}}catch{}setDraftReady(true);},[draftKey,lineFingerprint]);
+  useEffect(()=>{if(!draftKey||!draftReady)return;try{sessionStorage.setItem(draftKey,JSON.stringify({lines:order.lines.map(line=>({id:line.id,qty:line.qty})),splits,note}));}catch{}},[draftKey,draftReady,splits,note,lineFingerprint]);
   const allowed = canWork("ALLOCATION") && ["approved", "allocated"].includes(order.status);
   useEffect(() => { if (!allowed) return; setPartsLocked(true); void Promise.all([rpc("cc_unit_stock", { p_order_id: order.id }), table("orders").select("id,status,invoices(id)").eq("parent_order_id", order.id).limit(500)]).then(([data, children]) => { if (children.error) throw children.error; setStock(asRows(data)); setPartsLocked(asRows<Record<string, unknown>>(children.data).some((child) => asRows(child["invoices"]).length > 0)); }).catch((cause) => setError(errorMessage(cause))); }, [allowed, order.id]);
   if (!allowed) return null;
@@ -63,7 +70,7 @@ export function AllocationForm({ order, onSaved }: { order: TeamOrder; onSaved: 
   }));
   const sufficient = allocationStockSufficient(order.lines, splits, scopedStock) && !partsLocked;
   const update = (index: number, patch: Partial<SplitRow>) => setSplits((old) => old.map((row, i) => i === index ? { ...row, ...patch } : row));
-  const save = async () => { if (!canWork("ALLOCATION") || !requireOnline() || !complete || !sufficient) return; setBusy(true); setError(null); try { await rpc("cc_allocate_order", { p_order_id: order.id, p_parts: parts, p_note: note.trim() || null }); toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
+  const save = async () => { if (!canWork("ALLOCATION") || !requireOnline() || !complete || !sufficient) return; setBusy(true); setError(null); try { await rpc("cc_allocate_order", { p_order_id: order.id, p_parts: parts, p_note: note.trim() || null }); if(draftKey) { try { sessionStorage.removeItem(draftKey); } catch {} } setDraftReady(false); toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
   return <section className="team-action-card"><h2 className="font-display text-lg font-bold">{copy("allocation")}</h2><div className="mt-3 grid gap-3">{order.lines.map((line) => { const entries = splits.map((row, index) => ({ ...row, index })).filter((row) => row.line_id === line.id); return <div key={line.id} className="rounded-2xl border border-border p-3"><strong>{line.product_name}</strong><p className="text-xs text-muted-foreground">{line.pack_label} · {boxLabel(line.qty, lang)}</p>{entries.map((split, position) => { const unit = stock.find((row) => row["unit_id"] === split.unit_id); const product = asRows<Record<string, unknown>>(unit?.["products"]).find((row) => row["product_id"] === line.product_id); return <div key={split.index} className="mt-3 grid grid-cols-[1fr_5.5rem] gap-2"><TeamSelect aria-label={copy("plant")} value={split.unit_id} onChange={(e) => update(split.index, { unit_id: e.target.value })}><option value="">{copy("choosePlant")}</option>{stock.map((row) => <option key={String(row["unit_id"])} value={String(row["unit_id"])}>{String(row["unit"] ?? row["name"] ?? "—")}</option>)}</TeamSelect><TeamInput aria-label={copy("quantity")} type="number" min={0} value={split.qty} onChange={(e) => update(split.index, { qty: Number(e.target.value) })} /><p className={`text-xs ${product && numeric(product["free"]) < split.qty ? "text-destructive" : "text-muted-foreground"}`}>{copy("freeStock")}: {product ? numeric(product["free"]) : "—"}</p>{position > 0 && <button type="button" aria-label={copy("removeSplit")} className="justify-self-end text-destructive" onClick={() => setSplits((old) => old.filter((_, index) => index !== split.index))}><Trash2 className="h-4 w-4" /></button>}</div>; })}<TeamButton variant="ghost" className="mt-2 px-0" onClick={() => setSplits((old) => [...old, { line_id: line.id, unit_id: "", qty: 0 }])}><Split className="mr-1 inline h-4 w-4" />{copy("split")}</TeamButton></div>; })}<TeamField label={copy("note")} optional><TeamTextarea value={note} onChange={(e) => setNote(e.target.value)} /></TeamField>{complete && !sufficient && <p className="text-sm font-semibold text-destructive">{copy("freeStock")}: 0</p>}<TeamButton disabled={!complete || !sufficient || busy || !online} onClick={() => void save()}>{busy ? copy("loading") : copy("allot")}</TeamButton></div><ActionError error={error} /></section>;
 }
 
