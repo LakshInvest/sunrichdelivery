@@ -1,10 +1,17 @@
 # Roadmap — Sunrich Team
 
+## Phase 2 — Command Center parity and safe verification
+- [x] Audited CC contracts; added customer create/edit/assignment/approval/documents, manual receipt allocation, opening balances, reconciliation, bill details/PDF actions, notes decisions, configured GST actions, ticket create/attachments, and 23 backend-defined reports. Parity is partial, not complete.
+- [x] Fixed Finance receipt access, nested-route gates, aggregated product stock checks, invoiced-part allocation lock, dispatch stage guard and delivery upload guard. No schema, permissions, settings or business records changed.
+- [x] Verified nine saved authorized roles, 102 role/page visits at 390/430/820px, seven Manager area switches, all 23 report reads, populated-report/customer CSV downloads and offline/reconnect display. All 129 tests pass; build passes.
+- [x] Safe lifecycle blocker documented: no isolated environment or approved stock/financial test fixtures; MFOR/26-27/00001 untouched. QA Driver/Loader login returns unregistered; OUTLET and separate Stock accounts unavailable; physical Android not tested.
+- [x] Delivered role matrix and exact partial-workflow, data-change and deployment notes. Remaining CC capabilities are listed in the Phase 2 report and are not claimed complete.
+
 ## Mobile Command Center corrections
 - [x] Compared CC permissions, route modules, order/finance/stock/ticket contracts and product category relationships; corrected authorization, role loading/switching, header and real category labels.
 - [x] Corrected unauthorized navigation/actions, hidden-row errors, CC finance decisions, allocation aggregation, order pagination and upload waiting; added authorized customer/bill/receipt/ticket/report/all-order access. No financial, stock, order, schema or permission records changed.
 - [x] All 113 tests passed; nine supplied roles signed in, Manager switched seven areas, real catalogue names/filtering and phone/tablet/module reads verified. Full CC parity remains incomplete; detailed report lists missing workflows without claiming them complete.
-- [ ] Full existing test-order lifecycle verification awaits permission to advance MFOR/26-27/00001; OUTLET and physical Android checks await a suitable assigned account/device.
+- [ ] Full lifecycle verification requires safe dedicated test records, not MFOR/26-27/00001; OUTLET and physical Android checks require a suitable assigned account/device.
 
 ## Prompt-56/57 — One Sunrich Team app
 - [x] Rebranded visible app and Android name while preserving app id, backend URL, authentication, offline photos, push and legacy role flows; new Team web/icon artwork.

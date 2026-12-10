@@ -40,3 +40,5 @@
 - Role homes (driver trip home, loader list, guard home) use `HomeScreen` from role-home.tsx: navy header with avatar → Profile and no back arrow; inner pages keep TaskScreen with back.
 - Staff read the overdue-hours limit only via `gate_overdue_hours()` (one value for the caller's company) — the settings table stays closed to staff.
 - Tab bar (`BottomNav`) shows only on role homes/Profile, never on TaskScreen, keeping one bottom action. Root launch overlay renders (SSR too) until auth is ready, so first paint is never white.
+
+- Mobile CC parity rules live in src/team/AGENTS.md; keeping them local avoids global prompt overhead.

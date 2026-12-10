@@ -74,7 +74,8 @@ export function canWorkArea(area: WorkArea, tabs: Tabs, permissions: string[]): 
 }
 
 export function mayOpenTeamPath(path: string, area: WorkArea | null, areas: WorkArea[], tabs: Tabs = {}): boolean {
-  const recordTab = path.startsWith("/tickets") ? "tickets" : path === "/customers" ? "customers" : path === "/bills" || path === "/receipts" ? "bills" : path === "/reports" ? "reports" : path === "/all-orders" ? "all_orders" : null;
+  if (path.startsWith("/receipts") || path === "/opening-balances" || path === "/reconciliation") return visible(tabs, "finance") || visible(tabs, "bills");
+  const recordTab = path.startsWith("/tickets") ? "tickets" : path === "/customers" || path.startsWith("/customer-work") ? "customers" : (path.startsWith("/bills") || path === "/notes" || path.startsWith("/note-work/")) ? "bills" : path.startsWith("/reports") ? "reports" : path === "/all-orders" ? "all_orders" : null;
   if (recordTab) return visible(tabs, recordTab);
   if (!area) return ["/", "/me", "/profile", "/alerts", "/pending-sync"].includes(path);
   if (path.startsWith("/new-order") || path === "/stores" || path.startsWith("/team/")) return area === "SALESMAN" || area === "ASM";

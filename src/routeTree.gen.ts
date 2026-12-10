@@ -21,16 +21,22 @@ import { Route as AuthenticatedDriverAccountRouteImport } from './routes/_authen
 import { Route as AuthenticatedMeRouteImport } from './routes/_authenticated/me'
 import { Route as AuthenticatedMyQrRouteImport } from './routes/_authenticated/my-qr'
 import { Route as AuthenticatedNewOrderRouteImport } from './routes/_authenticated/new-order'
+import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
+import { Route as AuthenticatedOpeningBalancesRouteImport } from './routes/_authenticated/opening-balances'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPendingSyncRouteImport } from './routes/_authenticated/pending-sync'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReceiptsRouteImport } from './routes/_authenticated/receipts'
+import { Route as AuthenticatedReconciliationRouteImport } from './routes/_authenticated/reconciliation'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedStockRouteImport } from './routes/_authenticated/stock'
 import { Route as AuthenticatedStoresRouteImport } from './routes/_authenticated/stores'
 import { Route as AuthenticatedTicketsRouteImport } from './routes/_authenticated/tickets'
 import { Route as AuthenticatedWorkRouteImport } from './routes/_authenticated/work'
+import { Route as AuthenticatedBillsIndexRouteImport } from './routes/_authenticated/bills.index'
+import { Route as AuthenticatedBillsInvoiceIdRouteImport } from './routes/_authenticated/bills.$invoiceId'
+import { Route as AuthenticatedCustomerWorkNewRouteImport } from './routes/_authenticated/customer-work.new'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver.index'
 import { Route as AuthenticatedDriverTripIdRouteImport } from './routes/_authenticated/driver.$tripId'
 import { Route as AuthenticatedLoaderIndexRouteImport } from './routes/_authenticated/loader/index'
@@ -39,9 +45,14 @@ import { Route as AuthenticatedNewOrderIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedNewOrderCatalogueRouteImport } from './routes/_authenticated/new-order.catalogue'
 import { Route as AuthenticatedNewOrderReviewRouteImport } from './routes/_authenticated/new-order.review'
 import { Route as AuthenticatedNewOrderSuccessRouteImport } from './routes/_authenticated/new-order.success'
+import { Route as AuthenticatedNoteWorkNoteIdRouteImport } from './routes/_authenticated/note-work.$noteId'
 import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
 import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated/orders.$orderId'
 import { Route as AuthenticatedPaymentsProofIdRouteImport } from './routes/_authenticated/payments.$proofId'
+import { Route as AuthenticatedReceiptsIndexRouteImport } from './routes/_authenticated/receipts.index'
+import { Route as AuthenticatedReceiptsReceiptIdRouteImport } from './routes/_authenticated/receipts.$receiptId'
+import { Route as AuthenticatedReportsIndexRouteImport } from './routes/_authenticated/reports.index'
+import { Route as AuthenticatedReportsReportKeyRouteImport } from './routes/_authenticated/reports.$reportKey'
 import { Route as AuthenticatedSecurityIndexRouteImport } from './routes/_authenticated/security.index'
 import { Route as AuthenticatedSecurityStepRouteImport } from './routes/_authenticated/security.$step'
 import { Route as AuthenticatedStoresIndexRouteImport } from './routes/_authenticated/stores.index'
@@ -49,7 +60,9 @@ import { Route as AuthenticatedStoresStoreIdRouteImport } from './routes/_authen
 import { Route as AuthenticatedTeamMemberIdRouteImport } from './routes/_authenticated/team.$memberId'
 import { Route as AuthenticatedTicketsIndexRouteImport } from './routes/_authenticated/tickets.index'
 import { Route as AuthenticatedTicketsTicketIdRouteImport } from './routes/_authenticated/tickets.$ticketId'
+import { Route as AuthenticatedTicketsNewRouteImport } from './routes/_authenticated/tickets.new'
 import { Route as ApiPublicPhotoCleanupRouteImport } from './routes/api/public/photo-cleanup'
+import { Route as AuthenticatedCustomerWorkCustomerIdActionRouteImport } from './routes/_authenticated/customer-work.$customerId.$action'
 import { Route as AuthenticatedDriverTripIdIndexRouteImport } from './routes/_authenticated/driver.$tripId.index'
 import { Route as AuthenticatedDriverTripIdStepRouteImport } from './routes/_authenticated/driver.$tripId.$step'
 import { Route as AuthenticatedLoaderTripIdIndexRouteImport } from './routes/_authenticated/loader/$tripId.index'
@@ -115,6 +128,17 @@ const AuthenticatedNewOrderRoute = AuthenticatedNewOrderRouteImport.update({
   path: '/new-order',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOpeningBalancesRoute =
+  AuthenticatedOpeningBalancesRouteImport.update({
+    id: '/opening-balances',
+    path: '/opening-balances',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -136,6 +160,12 @@ const AuthenticatedReceiptsRoute = AuthenticatedReceiptsRouteImport.update({
   path: '/receipts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReconciliationRoute =
+  AuthenticatedReconciliationRouteImport.update({
+    id: '/reconciliation',
+    path: '/reconciliation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -166,6 +196,23 @@ const AuthenticatedWorkRoute = AuthenticatedWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBillsIndexRoute = AuthenticatedBillsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedBillsRoute,
+} as any)
+const AuthenticatedBillsInvoiceIdRoute =
+  AuthenticatedBillsInvoiceIdRouteImport.update({
+    id: '/$invoiceId',
+    path: '/$invoiceId',
+    getParentRoute: () => AuthenticatedBillsRoute,
+  } as any)
+const AuthenticatedCustomerWorkNewRoute =
+  AuthenticatedCustomerWorkNewRouteImport.update({
+    id: '/customer-work/new',
+    path: '/customer-work/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDriverIndexRoute =
   AuthenticatedDriverIndexRouteImport.update({
     id: '/',
@@ -214,6 +261,12 @@ const AuthenticatedNewOrderSuccessRoute =
     path: '/success',
     getParentRoute: () => AuthenticatedNewOrderRoute,
   } as any)
+const AuthenticatedNoteWorkNoteIdRoute =
+  AuthenticatedNoteWorkNoteIdRouteImport.update({
+    id: '/note-work/$noteId',
+    path: '/note-work/$noteId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrdersIndexRoute =
   AuthenticatedOrdersIndexRouteImport.update({
     id: '/',
@@ -231,6 +284,30 @@ const AuthenticatedPaymentsProofIdRoute =
     id: '/payments/$proofId',
     path: '/payments/$proofId',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReceiptsIndexRoute =
+  AuthenticatedReceiptsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedReceiptsRoute,
+  } as any)
+const AuthenticatedReceiptsReceiptIdRoute =
+  AuthenticatedReceiptsReceiptIdRouteImport.update({
+    id: '/$receiptId',
+    path: '/$receiptId',
+    getParentRoute: () => AuthenticatedReceiptsRoute,
+  } as any)
+const AuthenticatedReportsIndexRoute =
+  AuthenticatedReportsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedReportsRoute,
+  } as any)
+const AuthenticatedReportsReportKeyRoute =
+  AuthenticatedReportsReportKeyRouteImport.update({
+    id: '/$reportKey',
+    path: '/$reportKey',
+    getParentRoute: () => AuthenticatedReportsRoute,
   } as any)
 const AuthenticatedSecurityIndexRoute =
   AuthenticatedSecurityIndexRouteImport.update({
@@ -274,11 +351,22 @@ const AuthenticatedTicketsTicketIdRoute =
     path: '/$ticketId',
     getParentRoute: () => AuthenticatedTicketsRoute,
   } as any)
+const AuthenticatedTicketsNewRoute = AuthenticatedTicketsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthenticatedTicketsRoute,
+} as any)
 const ApiPublicPhotoCleanupRoute = ApiPublicPhotoCleanupRouteImport.update({
   id: '/api/public/photo-cleanup',
   path: '/api/public/photo-cleanup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCustomerWorkCustomerIdActionRoute =
+  AuthenticatedCustomerWorkCustomerIdActionRouteImport.update({
+    id: '/customer-work/$customerId/$action',
+    path: '/customer-work/$customerId/$action',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDriverTripIdIndexRoute =
   AuthenticatedDriverTripIdIndexRouteImport.update({
     id: '/',
@@ -309,42 +397,55 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/alerts': typeof AuthenticatedAlertsRoute
   '/all-orders': typeof AuthenticatedAllOrdersRoute
-  '/bills': typeof AuthenticatedBillsRoute
+  '/bills': typeof AuthenticatedBillsRouteWithChildren
   '/customers': typeof AuthenticatedCustomersRoute
   '/driver': typeof AuthenticatedDriverRouteWithChildren
   '/driver-account': typeof AuthenticatedDriverAccountRoute
   '/me': typeof AuthenticatedMeRoute
   '/my-qr': typeof AuthenticatedMyQrRoute
   '/new-order': typeof AuthenticatedNewOrderRouteWithChildren
+  '/notes': typeof AuthenticatedNotesRoute
+  '/opening-balances': typeof AuthenticatedOpeningBalancesRoute
   '/orders': typeof AuthenticatedOrdersRouteWithChildren
   '/pending-sync': typeof AuthenticatedPendingSyncRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/receipts': typeof AuthenticatedReceiptsRoute
-  '/reports': typeof AuthenticatedReportsRoute
+  '/receipts': typeof AuthenticatedReceiptsRouteWithChildren
+  '/reconciliation': typeof AuthenticatedReconciliationRoute
+  '/reports': typeof AuthenticatedReportsRouteWithChildren
   '/security': typeof AuthenticatedSecurityRouteWithChildren
   '/stock': typeof AuthenticatedStockRoute
   '/stores': typeof AuthenticatedStoresRouteWithChildren
   '/tickets': typeof AuthenticatedTicketsRouteWithChildren
   '/work': typeof AuthenticatedWorkRoute
+  '/bills/$invoiceId': typeof AuthenticatedBillsInvoiceIdRoute
+  '/customer-work/new': typeof AuthenticatedCustomerWorkNewRoute
   '/driver/$tripId': typeof AuthenticatedDriverTripIdRouteWithChildren
   '/loader/$tripId': typeof AuthenticatedLoaderTripIdRouteWithChildren
   '/new-order/catalogue': typeof AuthenticatedNewOrderCatalogueRoute
   '/new-order/review': typeof AuthenticatedNewOrderReviewRoute
   '/new-order/success': typeof AuthenticatedNewOrderSuccessRoute
+  '/note-work/$noteId': typeof AuthenticatedNoteWorkNoteIdRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/payments/$proofId': typeof AuthenticatedPaymentsProofIdRoute
+  '/receipts/$receiptId': typeof AuthenticatedReceiptsReceiptIdRoute
+  '/reports/$reportKey': typeof AuthenticatedReportsReportKeyRoute
   '/security/$step': typeof AuthenticatedSecurityStepRoute
   '/stores/$storeId': typeof AuthenticatedStoresStoreIdRoute
   '/team/$memberId': typeof AuthenticatedTeamMemberIdRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
+  '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/api/public/photo-cleanup': typeof ApiPublicPhotoCleanupRoute
+  '/bills/': typeof AuthenticatedBillsIndexRoute
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/loader/': typeof AuthenticatedLoaderIndexRoute
   '/new-order/': typeof AuthenticatedNewOrderIndexRoute
   '/orders/': typeof AuthenticatedOrdersIndexRoute
+  '/receipts/': typeof AuthenticatedReceiptsIndexRoute
+  '/reports/': typeof AuthenticatedReportsIndexRoute
   '/security/': typeof AuthenticatedSecurityIndexRoute
   '/stores/': typeof AuthenticatedStoresIndexRoute
   '/tickets/': typeof AuthenticatedTicketsIndexRoute
+  '/customer-work/$customerId/$action': typeof AuthenticatedCustomerWorkCustomerIdActionRoute
   '/driver/$tripId/$step': typeof AuthenticatedDriverTripIdStepRoute
   '/loader/$tripId/$step': typeof AuthenticatedLoaderTripIdStepRoute
   '/driver/$tripId/': typeof AuthenticatedDriverTripIdIndexRoute
@@ -354,35 +455,45 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/alerts': typeof AuthenticatedAlertsRoute
   '/all-orders': typeof AuthenticatedAllOrdersRoute
-  '/bills': typeof AuthenticatedBillsRoute
   '/customers': typeof AuthenticatedCustomersRoute
   '/driver-account': typeof AuthenticatedDriverAccountRoute
   '/me': typeof AuthenticatedMeRoute
   '/my-qr': typeof AuthenticatedMyQrRoute
+  '/notes': typeof AuthenticatedNotesRoute
+  '/opening-balances': typeof AuthenticatedOpeningBalancesRoute
   '/pending-sync': typeof AuthenticatedPendingSyncRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/receipts': typeof AuthenticatedReceiptsRoute
-  '/reports': typeof AuthenticatedReportsRoute
+  '/reconciliation': typeof AuthenticatedReconciliationRoute
   '/stock': typeof AuthenticatedStockRoute
   '/work': typeof AuthenticatedWorkRoute
   '/': typeof AuthenticatedIndexRoute
+  '/bills/$invoiceId': typeof AuthenticatedBillsInvoiceIdRoute
+  '/customer-work/new': typeof AuthenticatedCustomerWorkNewRoute
   '/new-order/catalogue': typeof AuthenticatedNewOrderCatalogueRoute
   '/new-order/review': typeof AuthenticatedNewOrderReviewRoute
   '/new-order/success': typeof AuthenticatedNewOrderSuccessRoute
+  '/note-work/$noteId': typeof AuthenticatedNoteWorkNoteIdRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/payments/$proofId': typeof AuthenticatedPaymentsProofIdRoute
+  '/receipts/$receiptId': typeof AuthenticatedReceiptsReceiptIdRoute
+  '/reports/$reportKey': typeof AuthenticatedReportsReportKeyRoute
   '/security/$step': typeof AuthenticatedSecurityStepRoute
   '/stores/$storeId': typeof AuthenticatedStoresStoreIdRoute
   '/team/$memberId': typeof AuthenticatedTeamMemberIdRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
+  '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/api/public/photo-cleanup': typeof ApiPublicPhotoCleanupRoute
+  '/bills': typeof AuthenticatedBillsIndexRoute
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/loader': typeof AuthenticatedLoaderIndexRoute
   '/new-order': typeof AuthenticatedNewOrderIndexRoute
   '/orders': typeof AuthenticatedOrdersIndexRoute
+  '/receipts': typeof AuthenticatedReceiptsIndexRoute
+  '/reports': typeof AuthenticatedReportsIndexRoute
   '/security': typeof AuthenticatedSecurityIndexRoute
   '/stores': typeof AuthenticatedStoresIndexRoute
   '/tickets': typeof AuthenticatedTicketsIndexRoute
+  '/customer-work/$customerId/$action': typeof AuthenticatedCustomerWorkCustomerIdActionRoute
   '/driver/$tripId/$step': typeof AuthenticatedDriverTripIdStepRoute
   '/loader/$tripId/$step': typeof AuthenticatedLoaderTripIdStepRoute
   '/driver/$tripId': typeof AuthenticatedDriverTripIdIndexRoute
@@ -394,43 +505,56 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
   '/_authenticated/all-orders': typeof AuthenticatedAllOrdersRoute
-  '/_authenticated/bills': typeof AuthenticatedBillsRoute
+  '/_authenticated/bills': typeof AuthenticatedBillsRouteWithChildren
   '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/driver': typeof AuthenticatedDriverRouteWithChildren
   '/_authenticated/driver-account': typeof AuthenticatedDriverAccountRoute
   '/_authenticated/me': typeof AuthenticatedMeRoute
   '/_authenticated/my-qr': typeof AuthenticatedMyQrRoute
   '/_authenticated/new-order': typeof AuthenticatedNewOrderRouteWithChildren
+  '/_authenticated/notes': typeof AuthenticatedNotesRoute
+  '/_authenticated/opening-balances': typeof AuthenticatedOpeningBalancesRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRouteWithChildren
   '/_authenticated/pending-sync': typeof AuthenticatedPendingSyncRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/receipts': typeof AuthenticatedReceiptsRoute
-  '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/receipts': typeof AuthenticatedReceiptsRouteWithChildren
+  '/_authenticated/reconciliation': typeof AuthenticatedReconciliationRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRouteWithChildren
   '/_authenticated/security': typeof AuthenticatedSecurityRouteWithChildren
   '/_authenticated/stock': typeof AuthenticatedStockRoute
   '/_authenticated/stores': typeof AuthenticatedStoresRouteWithChildren
   '/_authenticated/tickets': typeof AuthenticatedTicketsRouteWithChildren
   '/_authenticated/work': typeof AuthenticatedWorkRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/bills/$invoiceId': typeof AuthenticatedBillsInvoiceIdRoute
+  '/_authenticated/customer-work/new': typeof AuthenticatedCustomerWorkNewRoute
   '/_authenticated/driver/$tripId': typeof AuthenticatedDriverTripIdRouteWithChildren
   '/_authenticated/loader/$tripId': typeof AuthenticatedLoaderTripIdRouteWithChildren
   '/_authenticated/new-order/catalogue': typeof AuthenticatedNewOrderCatalogueRoute
   '/_authenticated/new-order/review': typeof AuthenticatedNewOrderReviewRoute
   '/_authenticated/new-order/success': typeof AuthenticatedNewOrderSuccessRoute
+  '/_authenticated/note-work/$noteId': typeof AuthenticatedNoteWorkNoteIdRoute
   '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/_authenticated/payments/$proofId': typeof AuthenticatedPaymentsProofIdRoute
+  '/_authenticated/receipts/$receiptId': typeof AuthenticatedReceiptsReceiptIdRoute
+  '/_authenticated/reports/$reportKey': typeof AuthenticatedReportsReportKeyRoute
   '/_authenticated/security/$step': typeof AuthenticatedSecurityStepRoute
   '/_authenticated/stores/$storeId': typeof AuthenticatedStoresStoreIdRoute
   '/_authenticated/team/$memberId': typeof AuthenticatedTeamMemberIdRoute
   '/_authenticated/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
+  '/_authenticated/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/api/public/photo-cleanup': typeof ApiPublicPhotoCleanupRoute
+  '/_authenticated/bills/': typeof AuthenticatedBillsIndexRoute
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/loader/': typeof AuthenticatedLoaderIndexRoute
   '/_authenticated/new-order/': typeof AuthenticatedNewOrderIndexRoute
   '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
+  '/_authenticated/receipts/': typeof AuthenticatedReceiptsIndexRoute
+  '/_authenticated/reports/': typeof AuthenticatedReportsIndexRoute
   '/_authenticated/security/': typeof AuthenticatedSecurityIndexRoute
   '/_authenticated/stores/': typeof AuthenticatedStoresIndexRoute
   '/_authenticated/tickets/': typeof AuthenticatedTicketsIndexRoute
+  '/_authenticated/customer-work/$customerId/$action': typeof AuthenticatedCustomerWorkCustomerIdActionRoute
   '/_authenticated/driver/$tripId/$step': typeof AuthenticatedDriverTripIdStepRoute
   '/_authenticated/loader/$tripId/$step': typeof AuthenticatedLoaderTripIdStepRoute
   '/_authenticated/driver/$tripId/': typeof AuthenticatedDriverTripIdIndexRoute
@@ -450,35 +574,48 @@ export interface FileRouteTypes {
     | '/me'
     | '/my-qr'
     | '/new-order'
+    | '/notes'
+    | '/opening-balances'
     | '/orders'
     | '/pending-sync'
     | '/profile'
     | '/receipts'
+    | '/reconciliation'
     | '/reports'
     | '/security'
     | '/stock'
     | '/stores'
     | '/tickets'
     | '/work'
+    | '/bills/$invoiceId'
+    | '/customer-work/new'
     | '/driver/$tripId'
     | '/loader/$tripId'
     | '/new-order/catalogue'
     | '/new-order/review'
     | '/new-order/success'
+    | '/note-work/$noteId'
     | '/orders/$orderId'
     | '/payments/$proofId'
+    | '/receipts/$receiptId'
+    | '/reports/$reportKey'
     | '/security/$step'
     | '/stores/$storeId'
     | '/team/$memberId'
     | '/tickets/$ticketId'
+    | '/tickets/new'
     | '/api/public/photo-cleanup'
+    | '/bills/'
     | '/driver/'
     | '/loader/'
     | '/new-order/'
     | '/orders/'
+    | '/receipts/'
+    | '/reports/'
     | '/security/'
     | '/stores/'
     | '/tickets/'
+    | '/customer-work/$customerId/$action'
     | '/driver/$tripId/$step'
     | '/loader/$tripId/$step'
     | '/driver/$tripId/'
@@ -488,35 +625,45 @@ export interface FileRouteTypes {
     | '/login'
     | '/alerts'
     | '/all-orders'
-    | '/bills'
     | '/customers'
     | '/driver-account'
     | '/me'
     | '/my-qr'
+    | '/notes'
+    | '/opening-balances'
     | '/pending-sync'
     | '/profile'
-    | '/receipts'
-    | '/reports'
+    | '/reconciliation'
     | '/stock'
     | '/work'
     | '/'
+    | '/bills/$invoiceId'
+    | '/customer-work/new'
     | '/new-order/catalogue'
     | '/new-order/review'
     | '/new-order/success'
+    | '/note-work/$noteId'
     | '/orders/$orderId'
     | '/payments/$proofId'
+    | '/receipts/$receiptId'
+    | '/reports/$reportKey'
     | '/security/$step'
     | '/stores/$storeId'
     | '/team/$memberId'
     | '/tickets/$ticketId'
+    | '/tickets/new'
     | '/api/public/photo-cleanup'
+    | '/bills'
     | '/driver'
     | '/loader'
     | '/new-order'
     | '/orders'
+    | '/receipts'
+    | '/reports'
     | '/security'
     | '/stores'
     | '/tickets'
+    | '/customer-work/$customerId/$action'
     | '/driver/$tripId/$step'
     | '/loader/$tripId/$step'
     | '/driver/$tripId'
@@ -534,10 +681,13 @@ export interface FileRouteTypes {
     | '/_authenticated/me'
     | '/_authenticated/my-qr'
     | '/_authenticated/new-order'
+    | '/_authenticated/notes'
+    | '/_authenticated/opening-balances'
     | '/_authenticated/orders'
     | '/_authenticated/pending-sync'
     | '/_authenticated/profile'
     | '/_authenticated/receipts'
+    | '/_authenticated/reconciliation'
     | '/_authenticated/reports'
     | '/_authenticated/security'
     | '/_authenticated/stock'
@@ -545,25 +695,35 @@ export interface FileRouteTypes {
     | '/_authenticated/tickets'
     | '/_authenticated/work'
     | '/_authenticated/'
+    | '/_authenticated/bills/$invoiceId'
+    | '/_authenticated/customer-work/new'
     | '/_authenticated/driver/$tripId'
     | '/_authenticated/loader/$tripId'
     | '/_authenticated/new-order/catalogue'
     | '/_authenticated/new-order/review'
     | '/_authenticated/new-order/success'
+    | '/_authenticated/note-work/$noteId'
     | '/_authenticated/orders/$orderId'
     | '/_authenticated/payments/$proofId'
+    | '/_authenticated/receipts/$receiptId'
+    | '/_authenticated/reports/$reportKey'
     | '/_authenticated/security/$step'
     | '/_authenticated/stores/$storeId'
     | '/_authenticated/team/$memberId'
     | '/_authenticated/tickets/$ticketId'
+    | '/_authenticated/tickets/new'
     | '/api/public/photo-cleanup'
+    | '/_authenticated/bills/'
     | '/_authenticated/driver/'
     | '/_authenticated/loader/'
     | '/_authenticated/new-order/'
     | '/_authenticated/orders/'
+    | '/_authenticated/receipts/'
+    | '/_authenticated/reports/'
     | '/_authenticated/security/'
     | '/_authenticated/stores/'
     | '/_authenticated/tickets/'
+    | '/_authenticated/customer-work/$customerId/$action'
     | '/_authenticated/driver/$tripId/$step'
     | '/_authenticated/loader/$tripId/$step'
     | '/_authenticated/driver/$tripId/'
@@ -662,6 +822,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNewOrderRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notes': {
+      id: '/_authenticated/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof AuthenticatedNotesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/opening-balances': {
+      id: '/_authenticated/opening-balances'
+      path: '/opening-balances'
+      fullPath: '/opening-balances'
+      preLoaderRoute: typeof AuthenticatedOpeningBalancesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/orders': {
       id: '/_authenticated/orders'
       path: '/orders'
@@ -688,6 +862,13 @@ declare module '@tanstack/react-router' {
       path: '/receipts'
       fullPath: '/receipts'
       preLoaderRoute: typeof AuthenticatedReceiptsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reconciliation': {
+      id: '/_authenticated/reconciliation'
+      path: '/reconciliation'
+      fullPath: '/reconciliation'
+      preLoaderRoute: typeof AuthenticatedReconciliationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/reports': {
@@ -730,6 +911,27 @@ declare module '@tanstack/react-router' {
       path: '/work'
       fullPath: '/work'
       preLoaderRoute: typeof AuthenticatedWorkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bills/': {
+      id: '/_authenticated/bills/'
+      path: '/'
+      fullPath: '/bills/'
+      preLoaderRoute: typeof AuthenticatedBillsIndexRouteImport
+      parentRoute: typeof AuthenticatedBillsRoute
+    }
+    '/_authenticated/bills/$invoiceId': {
+      id: '/_authenticated/bills/$invoiceId'
+      path: '/$invoiceId'
+      fullPath: '/bills/$invoiceId'
+      preLoaderRoute: typeof AuthenticatedBillsInvoiceIdRouteImport
+      parentRoute: typeof AuthenticatedBillsRoute
+    }
+    '/_authenticated/customer-work/new': {
+      id: '/_authenticated/customer-work/new'
+      path: '/customer-work/new'
+      fullPath: '/customer-work/new'
+      preLoaderRoute: typeof AuthenticatedCustomerWorkNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/driver/': {
@@ -788,6 +990,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNewOrderSuccessRouteImport
       parentRoute: typeof AuthenticatedNewOrderRoute
     }
+    '/_authenticated/note-work/$noteId': {
+      id: '/_authenticated/note-work/$noteId'
+      path: '/note-work/$noteId'
+      fullPath: '/note-work/$noteId'
+      preLoaderRoute: typeof AuthenticatedNoteWorkNoteIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/orders/': {
       id: '/_authenticated/orders/'
       path: '/'
@@ -808,6 +1017,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/payments/$proofId'
       preLoaderRoute: typeof AuthenticatedPaymentsProofIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/receipts/': {
+      id: '/_authenticated/receipts/'
+      path: '/'
+      fullPath: '/receipts/'
+      preLoaderRoute: typeof AuthenticatedReceiptsIndexRouteImport
+      parentRoute: typeof AuthenticatedReceiptsRoute
+    }
+    '/_authenticated/receipts/$receiptId': {
+      id: '/_authenticated/receipts/$receiptId'
+      path: '/$receiptId'
+      fullPath: '/receipts/$receiptId'
+      preLoaderRoute: typeof AuthenticatedReceiptsReceiptIdRouteImport
+      parentRoute: typeof AuthenticatedReceiptsRoute
+    }
+    '/_authenticated/reports/': {
+      id: '/_authenticated/reports/'
+      path: '/'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof AuthenticatedReportsIndexRouteImport
+      parentRoute: typeof AuthenticatedReportsRoute
+    }
+    '/_authenticated/reports/$reportKey': {
+      id: '/_authenticated/reports/$reportKey'
+      path: '/$reportKey'
+      fullPath: '/reports/$reportKey'
+      preLoaderRoute: typeof AuthenticatedReportsReportKeyRouteImport
+      parentRoute: typeof AuthenticatedReportsRoute
     }
     '/_authenticated/security/': {
       id: '/_authenticated/security/'
@@ -858,12 +1095,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTicketsTicketIdRouteImport
       parentRoute: typeof AuthenticatedTicketsRoute
     }
+    '/_authenticated/tickets/new': {
+      id: '/_authenticated/tickets/new'
+      path: '/new'
+      fullPath: '/tickets/new'
+      preLoaderRoute: typeof AuthenticatedTicketsNewRouteImport
+      parentRoute: typeof AuthenticatedTicketsRoute
+    }
     '/api/public/photo-cleanup': {
       id: '/api/public/photo-cleanup'
       path: '/api/public/photo-cleanup'
       fullPath: '/api/public/photo-cleanup'
       preLoaderRoute: typeof ApiPublicPhotoCleanupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/customer-work/$customerId/$action': {
+      id: '/_authenticated/customer-work/$customerId/$action'
+      path: '/customer-work/$customerId/$action'
+      fullPath: '/customer-work/$customerId/$action'
+      preLoaderRoute: typeof AuthenticatedCustomerWorkCustomerIdActionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/driver/$tripId/': {
       id: '/_authenticated/driver/$tripId/'
@@ -895,6 +1146,19 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedBillsRouteChildren {
+  AuthenticatedBillsInvoiceIdRoute: typeof AuthenticatedBillsInvoiceIdRoute
+  AuthenticatedBillsIndexRoute: typeof AuthenticatedBillsIndexRoute
+}
+
+const AuthenticatedBillsRouteChildren: AuthenticatedBillsRouteChildren = {
+  AuthenticatedBillsInvoiceIdRoute: AuthenticatedBillsInvoiceIdRoute,
+  AuthenticatedBillsIndexRoute: AuthenticatedBillsIndexRoute,
+}
+
+const AuthenticatedBillsRouteWithChildren =
+  AuthenticatedBillsRoute._addFileChildren(AuthenticatedBillsRouteChildren)
 
 interface AuthenticatedDriverTripIdRouteChildren {
   AuthenticatedDriverTripIdStepRoute: typeof AuthenticatedDriverTripIdStepRoute
@@ -957,6 +1221,34 @@ const AuthenticatedOrdersRouteChildren: AuthenticatedOrdersRouteChildren = {
 const AuthenticatedOrdersRouteWithChildren =
   AuthenticatedOrdersRoute._addFileChildren(AuthenticatedOrdersRouteChildren)
 
+interface AuthenticatedReceiptsRouteChildren {
+  AuthenticatedReceiptsReceiptIdRoute: typeof AuthenticatedReceiptsReceiptIdRoute
+  AuthenticatedReceiptsIndexRoute: typeof AuthenticatedReceiptsIndexRoute
+}
+
+const AuthenticatedReceiptsRouteChildren: AuthenticatedReceiptsRouteChildren = {
+  AuthenticatedReceiptsReceiptIdRoute: AuthenticatedReceiptsReceiptIdRoute,
+  AuthenticatedReceiptsIndexRoute: AuthenticatedReceiptsIndexRoute,
+}
+
+const AuthenticatedReceiptsRouteWithChildren =
+  AuthenticatedReceiptsRoute._addFileChildren(
+    AuthenticatedReceiptsRouteChildren,
+  )
+
+interface AuthenticatedReportsRouteChildren {
+  AuthenticatedReportsReportKeyRoute: typeof AuthenticatedReportsReportKeyRoute
+  AuthenticatedReportsIndexRoute: typeof AuthenticatedReportsIndexRoute
+}
+
+const AuthenticatedReportsRouteChildren: AuthenticatedReportsRouteChildren = {
+  AuthenticatedReportsReportKeyRoute: AuthenticatedReportsReportKeyRoute,
+  AuthenticatedReportsIndexRoute: AuthenticatedReportsIndexRoute,
+}
+
+const AuthenticatedReportsRouteWithChildren =
+  AuthenticatedReportsRoute._addFileChildren(AuthenticatedReportsRouteChildren)
+
 interface AuthenticatedSecurityRouteChildren {
   AuthenticatedSecurityStepRoute: typeof AuthenticatedSecurityStepRoute
   AuthenticatedSecurityIndexRoute: typeof AuthenticatedSecurityIndexRoute
@@ -987,11 +1279,13 @@ const AuthenticatedStoresRouteWithChildren =
 
 interface AuthenticatedTicketsRouteChildren {
   AuthenticatedTicketsTicketIdRoute: typeof AuthenticatedTicketsTicketIdRoute
+  AuthenticatedTicketsNewRoute: typeof AuthenticatedTicketsNewRoute
   AuthenticatedTicketsIndexRoute: typeof AuthenticatedTicketsIndexRoute
 }
 
 const AuthenticatedTicketsRouteChildren: AuthenticatedTicketsRouteChildren = {
   AuthenticatedTicketsTicketIdRoute: AuthenticatedTicketsTicketIdRoute,
+  AuthenticatedTicketsNewRoute: AuthenticatedTicketsNewRoute,
   AuthenticatedTicketsIndexRoute: AuthenticatedTicketsIndexRoute,
 }
 
@@ -1017,55 +1311,68 @@ const AuthenticatedLoaderTripIdRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
   AuthenticatedAllOrdersRoute: typeof AuthenticatedAllOrdersRoute
-  AuthenticatedBillsRoute: typeof AuthenticatedBillsRoute
+  AuthenticatedBillsRoute: typeof AuthenticatedBillsRouteWithChildren
   AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDriverRoute: typeof AuthenticatedDriverRouteWithChildren
   AuthenticatedDriverAccountRoute: typeof AuthenticatedDriverAccountRoute
   AuthenticatedMeRoute: typeof AuthenticatedMeRoute
   AuthenticatedMyQrRoute: typeof AuthenticatedMyQrRoute
   AuthenticatedNewOrderRoute: typeof AuthenticatedNewOrderRouteWithChildren
+  AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
+  AuthenticatedOpeningBalancesRoute: typeof AuthenticatedOpeningBalancesRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRouteWithChildren
   AuthenticatedPendingSyncRoute: typeof AuthenticatedPendingSyncRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRoute
-  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRouteWithChildren
+  AuthenticatedReconciliationRoute: typeof AuthenticatedReconciliationRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRouteWithChildren
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRouteWithChildren
   AuthenticatedStockRoute: typeof AuthenticatedStockRoute
   AuthenticatedStoresRoute: typeof AuthenticatedStoresRouteWithChildren
   AuthenticatedTicketsRoute: typeof AuthenticatedTicketsRouteWithChildren
   AuthenticatedWorkRoute: typeof AuthenticatedWorkRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedCustomerWorkNewRoute: typeof AuthenticatedCustomerWorkNewRoute
   AuthenticatedLoaderTripIdRoute: typeof AuthenticatedLoaderTripIdRouteWithChildren
+  AuthenticatedNoteWorkNoteIdRoute: typeof AuthenticatedNoteWorkNoteIdRoute
   AuthenticatedPaymentsProofIdRoute: typeof AuthenticatedPaymentsProofIdRoute
   AuthenticatedTeamMemberIdRoute: typeof AuthenticatedTeamMemberIdRoute
   AuthenticatedLoaderIndexRoute: typeof AuthenticatedLoaderIndexRoute
+  AuthenticatedCustomerWorkCustomerIdActionRoute: typeof AuthenticatedCustomerWorkCustomerIdActionRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
   AuthenticatedAllOrdersRoute: AuthenticatedAllOrdersRoute,
-  AuthenticatedBillsRoute: AuthenticatedBillsRoute,
+  AuthenticatedBillsRoute: AuthenticatedBillsRouteWithChildren,
   AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDriverRoute: AuthenticatedDriverRouteWithChildren,
   AuthenticatedDriverAccountRoute: AuthenticatedDriverAccountRoute,
   AuthenticatedMeRoute: AuthenticatedMeRoute,
   AuthenticatedMyQrRoute: AuthenticatedMyQrRoute,
   AuthenticatedNewOrderRoute: AuthenticatedNewOrderRouteWithChildren,
+  AuthenticatedNotesRoute: AuthenticatedNotesRoute,
+  AuthenticatedOpeningBalancesRoute: AuthenticatedOpeningBalancesRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRouteWithChildren,
   AuthenticatedPendingSyncRoute: AuthenticatedPendingSyncRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedReceiptsRoute: AuthenticatedReceiptsRoute,
-  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedReceiptsRoute: AuthenticatedReceiptsRouteWithChildren,
+  AuthenticatedReconciliationRoute: AuthenticatedReconciliationRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRouteWithChildren,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRouteWithChildren,
   AuthenticatedStockRoute: AuthenticatedStockRoute,
   AuthenticatedStoresRoute: AuthenticatedStoresRouteWithChildren,
   AuthenticatedTicketsRoute: AuthenticatedTicketsRouteWithChildren,
   AuthenticatedWorkRoute: AuthenticatedWorkRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedCustomerWorkNewRoute: AuthenticatedCustomerWorkNewRoute,
   AuthenticatedLoaderTripIdRoute: AuthenticatedLoaderTripIdRouteWithChildren,
+  AuthenticatedNoteWorkNoteIdRoute: AuthenticatedNoteWorkNoteIdRoute,
   AuthenticatedPaymentsProofIdRoute: AuthenticatedPaymentsProofIdRoute,
   AuthenticatedTeamMemberIdRoute: AuthenticatedTeamMemberIdRoute,
   AuthenticatedLoaderIndexRoute: AuthenticatedLoaderIndexRoute,
+  AuthenticatedCustomerWorkCustomerIdActionRoute:
+    AuthenticatedCustomerWorkCustomerIdActionRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

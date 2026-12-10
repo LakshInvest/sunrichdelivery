@@ -3,14 +3,14 @@ import { toast } from "sonner";
 import { ExternalLink, FileText, Printer, Share2, Split, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { openExternal, shareText } from "@/lib/native";
-import { PhotoInput } from "@/components/team/ui";
+import { PhotoInput, usePhotoUploading } from "@/components/team/ui";
 import { useTeamAuth } from "@/lib/team-auth";
 import { useTeamCopy } from "@/team/copy";
 import type { TeamOrder } from "@/team/data";
 import { boxLabel, money, packLine } from "@/team/format";
 import { canDecideFinance } from "@/team/policy";
 import { useWorkspace } from "@/team/workspace";
-import { allocationComplete, allocationParts, shipmentValid } from "@/team/workflow-policy";
+import { allocationComplete, allocationParts, allocationStockSufficient, dispatchEditable, shipmentValid } from "@/team/workflow-policy";
 import { asRows, errorMessage, numeric, rpc, table } from "@/team/rpc";
 import { TeamButton, TeamChips, TeamError, TeamField, TeamInput, TeamSelect, TeamTextarea, useOnlineAction } from "@/team/shell";
 
@@ -51,12 +51,17 @@ export function AllocationForm({ order, onSaved }: { order: TeamOrder; onSaved: 
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const allowed = canWork("ALLOCATION") && order.status === "approved";
-  useEffect(() => { if (!allowed) return; void rpc("cc_unit_stock", { p_order_id: order.id }).then((data) => setStock(asRows(data))).catch((cause) => setError(errorMessage(cause))); }, [allowed, order.id]);
+  const [partsLocked, setPartsLocked] = useState(true);
+  const allowed = canWork("ALLOCATION") && ["approved", "allocated"].includes(order.status);
+  useEffect(() => { if (!allowed) return; setPartsLocked(true); void Promise.all([rpc("cc_unit_stock", { p_order_id: order.id }), table("orders").select("id,status,invoices(id)").eq("parent_order_id", order.id).limit(500)]).then(([data, children]) => { if (children.error) throw children.error; setStock(asRows(data)); setPartsLocked(asRows<Record<string, unknown>>(children.data).some((child) => asRows(child["invoices"]).length > 0)); }).catch((cause) => setError(errorMessage(cause))); }, [allowed, order.id]);
   if (!allowed) return null;
   const complete = allocationComplete(order.lines, splits);
   const parts = allocationParts(splits);
-  const sufficient = parts.every((part) => part.lines.every((split) => { const line = order.lines.find((row) => row.id === split.line_id); const unit = stock.find((row) => row["unit_id"] === part.unit_id); const product = asRows<Record<string, unknown>>(unit?.["products"]).find((row) => row["product_id"] === line?.product_id); return product ? numeric(product["free"]) >= split.qty : false; }));
+  const scopedStock = stock.map((unit) => ({
+    unit_id: String(unit["unit_id"]),
+    products: asRows<Record<string, unknown>>(unit["products"]).map((product) => ({ product_id: String(product["product_id"]), free: Number(product["free"]) })),
+  }));
+  const sufficient = allocationStockSufficient(order.lines, splits, scopedStock) && !partsLocked;
   const update = (index: number, patch: Partial<SplitRow>) => setSplits((old) => old.map((row, i) => i === index ? { ...row, ...patch } : row));
   const save = async () => { if (!canWork("ALLOCATION") || !requireOnline() || !complete || !sufficient) return; setBusy(true); setError(null); try { await rpc("cc_allocate_order", { p_order_id: order.id, p_parts: parts, p_note: note.trim() || null }); toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
   return <section className="team-action-card"><h2 className="font-display text-lg font-bold">{copy("allocation")}</h2><div className="mt-3 grid gap-3">{order.lines.map((line) => { const entries = splits.map((row, index) => ({ ...row, index })).filter((row) => row.line_id === line.id); return <div key={line.id} className="rounded-2xl border border-border p-3"><strong>{line.product_name}</strong><p className="text-xs text-muted-foreground">{line.pack_label} · {boxLabel(line.qty, lang)}</p>{entries.map((split, position) => { const unit = stock.find((row) => row["unit_id"] === split.unit_id); const product = asRows<Record<string, unknown>>(unit?.["products"]).find((row) => row["product_id"] === line.product_id); return <div key={split.index} className="mt-3 grid grid-cols-[1fr_5.5rem] gap-2"><TeamSelect aria-label={copy("plant")} value={split.unit_id} onChange={(e) => update(split.index, { unit_id: e.target.value })}><option value="">{copy("choosePlant")}</option>{stock.map((row) => <option key={String(row["unit_id"])} value={String(row["unit_id"])}>{String(row["unit"] ?? row["name"] ?? "—")}</option>)}</TeamSelect><TeamInput aria-label={copy("quantity")} type="number" min={0} value={split.qty} onChange={(e) => update(split.index, { qty: Number(e.target.value) })} /><p className={`text-xs ${product && numeric(product["free"]) < split.qty ? "text-destructive" : "text-muted-foreground"}`}>{copy("freeStock")}: {product ? numeric(product["free"]) : "—"}</p>{position > 0 && <button type="button" aria-label={copy("removeSplit")} className="justify-self-end text-destructive" onClick={() => setSplits((old) => old.filter((_, index) => index !== split.index))}><Trash2 className="h-4 w-4" /></button>}</div>; })}<TeamButton variant="ghost" className="mt-2 px-0" onClick={() => setSplits((old) => [...old, { line_id: line.id, unit_id: "", qty: 0 }])}><Split className="mr-1 inline h-4 w-4" />{copy("split")}</TeamButton></div>; })}<TeamField label={copy("note")} optional><TeamTextarea value={note} onChange={(e) => setNote(e.target.value)} /></TeamField>{complete && !sufficient && <p className="text-sm font-semibold text-destructive">{copy("freeStock")}: 0</p>}<TeamButton disabled={!complete || !sufficient || busy || !online} onClick={() => void save()}>{busy ? copy("loading") : copy("allot")}</TeamButton></div><ActionError error={error} /></section>;
@@ -78,7 +83,7 @@ export function DispatchForm({ order, onSaved }: { order: TeamOrder; onSaved: ()
   const dispatched = order.status === "dispatched" || order.invoices.length > 0;
   const gateOut = order.invoices.some((invoice) => invoice.gate_out_at);
   useEffect(() => { if (order.company_id) void table("app_settings").select("gsp_mode").eq("company_id", order.company_id).maybeSingle().then(({ data }) => setGspMode(String(data?.gsp_mode ?? "test"))); }, [order.company_id]);
-  if (!canChange) return null;
+  if (!canChange || !dispatchEditable(order.status, gateOut)) return null;
   const save = async (changeOnly: boolean) => { if (!requireOnline() || !shipmentValid(order.delivery_mode === "pickup", shipment) || (changeOnly && !shipment.reason?.trim())) return; setBusy(true); setError(null); try { if (changeOnly) await rpc("cc_update_dispatch_vehicle", { p_order_id: order.id, p: shipment }); else { await rpc("cc_set_shipment", { p_order_ids: [order.id], p: shipment }); await rpc("cc_mark_ready_to_deliver", { p_order_id: order.id }); } toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
   return <section className="team-action-card"><div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-bold">{dispatched ? copy("changeVehicle") : copy("makeBill")}</h2><span className="chip bg-secondary/10 text-primary">{copy(gspMode === "live" ? "gstLive" : "gstTest")}</span></div>{dispatched && <DocumentChips order={order} />}{(!dispatched || !gateOut) && <div className="mt-3 grid gap-3">{(["vehicle_no", "driver_name", "driver_mobile", "transporter_name", "lr_no"] as const).map((key) => <TeamField key={key} label={copy(key === "vehicle_no" ? "vehicleNo" : key === "driver_name" ? "driverName" : key === "driver_mobile" ? "driverMobile" : key === "transporter_name" ? "transporter" : "lrNo")}><TeamInput value={shipment[key] ?? ""} inputMode={key === "driver_mobile" ? "numeric" : undefined} onChange={(e) => setShipment((old) => ({ ...old, [key]: key === "vehicle_no" ? e.target.value.toUpperCase().replace(/\s/g, "") : key === "driver_mobile" ? e.target.value.replace(/\D/g, "").slice(0, 10) : e.target.value }))} /></TeamField>)}{dispatched && <TeamField label={copy("reason")}><TeamTextarea value={shipment.reason} onChange={(e) => setShipment((old) => ({ ...old, reason: e.target.value }))} /></TeamField>}<TeamButton disabled={busy || !online || !shipmentValid(order.delivery_mode === "pickup", shipment) || (dispatched && !shipment.reason?.trim())} onClick={() => void save(dispatched)}>{busy ? copy("loading") : dispatched ? copy("changeVehicle") : copy("makeBill")}</TeamButton></div>}{dispatched && gateOut && <p className="mt-3 text-sm text-muted-foreground">{copy("changeVehicle")}: {order.invoices.find((invoice) => invoice.gate_out_at)?.gate_out_at}</p>}<ActionError error={error} /></section>;
 }
@@ -102,6 +107,7 @@ async function printBill(id: string, path: string) { try { const url = await sig
 export function DeliveryForm({ order, onSaved }: { order: TeamOrder; onSaved: () => Promise<void> }) {
   const { staff } = useTeamAuth();
   const { canWork } = useWorkspace();
+  const uploading = usePhotoUploading();
   const { copy } = useTeamCopy();
   const { online, requireOnline } = useOnlineAction();
   const [photo, setPhoto] = useState<string | null>(null);
@@ -112,7 +118,7 @@ export function DeliveryForm({ order, onSaved }: { order: TeamOrder; onSaved: ()
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!canWork("DELIVERY") || order.status !== "dispatched") return null;
-  const save = async () => { if (!requireOnline() || (mode === "failed" && !reason.trim())) return; setBusy(true); setError(null); try { if (mode === "delivered") await rpc("cc_mark_delivered", { p_order_id: order.id, p_pod_photo_path: photo, p_note: [receiver.trim() && `${copy("receiverName")}: ${receiver.trim()}`, note.trim()].filter(Boolean).join(" · ") || null }); else await rpc("cc_mark_not_delivered", { p_order_id: order.id, p_reason: reason.trim() }); toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
+  const save = async () => { if (uploading || busy || !canWork("DELIVERY") || !requireOnline() || (mode === "failed" && !reason.trim())) return; setBusy(true); setError(null); try { if (mode === "delivered") await rpc("cc_mark_delivered", { p_order_id: order.id, p_pod_photo_path: photo, p_note: [receiver.trim() && `${copy("receiverName")}: ${receiver.trim()}`, note.trim()].filter(Boolean).join(" · ") || null }); else await rpc("cc_mark_not_delivered", { p_order_id: order.id, p_reason: reason.trim() }); toast.success(copy("saved")); await onSaved(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
   return <section className="team-action-card"><TeamChips value={mode} onChange={(value) => setMode(value as "delivered" | "failed")} items={[{ value: "delivered", label: copy("markDelivered") }, { value: "failed", label: copy("notDelivered") }]} />{mode === "delivered" ? <div className="mt-3 grid gap-3"><PhotoInput userId={staff?.id ?? ""} kind="pod" label={copy("deliveryPhoto")} value={photo} onChange={setPhoto} /><TeamField label={copy("receiverName")}><TeamInput value={receiver} onChange={(e) => setReceiver(e.target.value)} /></TeamField><TeamField label={copy("note")} optional><TeamTextarea value={note} onChange={(e) => setNote(e.target.value)} /></TeamField></div> : <TeamField label={copy("reason")}><TeamTextarea value={reason} onChange={(e) => setReason(e.target.value)} /></TeamField>}<TeamButton className="mt-3 w-full" variant={mode === "failed" ? "danger" : "primary"} disabled={busy || !online || (mode === "failed" && !reason.trim())} onClick={() => void save()}>{busy ? copy("loading") : copy(mode === "delivered" ? "markDelivered" : "notDelivered")}</TeamButton><ActionError error={error} /></section>;
 }
 

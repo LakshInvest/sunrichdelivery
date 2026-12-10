@@ -8,12 +8,15 @@ import { useWorkspace } from "@/team/workspace";
 export const RECORD_MODULES = [
   { key: "customers", title: "Customers", path: "/customers", tab: "customers" },
   { key: "bills", title: "Bills", path: "/bills", tab: "bills" },
+  { key: "notes", title: "Credit / debit notes", path: "/notes", tab: "bills" },
   { key: "receipts", title: "Receipts", path: "/receipts", tab: "bills" },
+  { key: "reconciliation", title: "Reconciliation", path: "/reconciliation", tab: "finance" },
+  { key: "opening-balances", title: "Opening balances", path: "/opening-balances", tab: "finance" },
   { key: "tickets", title: "Tickets", path: "/tickets", tab: "tickets" },
   { key: "reports", title: "Reports", path: "/reports", tab: "reports" },
   { key: "all-orders", title: "All orders", path: "/all-orders", tab: "all_orders" },
 ] as const;
-export function availableModules(tabs: Tabs) { return RECORD_MODULES.filter((module) => visible(tabs, module.tab)); }
+export function availableModules(tabs: Tabs) { return RECORD_MODULES.filter((module) => visible(tabs, module.tab) || (module.key === "receipts" && visible(tabs, "finance"))); }
 export function TeamModules() {
   const { tabs } = useWorkspace();
   const modules = availableModules(tabs);
