@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Commercial prices, transport partners and bulk dispatch reuse CC's caller-scoped tables and exact transaction contracts; gate reads before fetching and retain committed dispatch results separately from refresh failures to prevent hidden-page queries or duplicate transactions.
 - Share stored-line-total pricing across delivery amounts so scheme discounts and free replacements stay intact.
 - Offline trip snapshots and queues are user-scoped; replay preserves action order, server authorization and stable operation IDs. Failed photos/actions remain queued; expired returns use a separate scrap ledger and never increase sellable stock.
 - Profile camera/gallery use Base64 conversion and Android restored-result handling before the shared cropper; own-name/photo RPCs audit immutable history so device recreation and removal cannot lose edits or history.

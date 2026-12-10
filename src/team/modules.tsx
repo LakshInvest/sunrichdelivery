@@ -6,6 +6,7 @@ import { visible, type Tabs } from "@/team/policy";
 import { useWorkspace } from "@/team/workspace";
 
 export const RECORD_MODULES = [
+  { key: "prices", title: "Price plans", path: "/prices", tab: "prices" },
   { key: "customers", title: "Customers", path: "/customers", tab: "customers" },
   { key: "bills", title: "Bills", path: "/bills", tab: "bills" },
   { key: "notes", title: "Credit / debit notes", path: "/notes", tab: "bills" },
@@ -16,6 +17,8 @@ export const RECORD_MODULES = [
   { key: "cheques", title: "Cheques", path: "/cheques", tab: "finance" },
   { key: "tally", title: "Tally export", path: "/tally", tab: "finance" },
   { key: "fleet", title: "Fleet", path: "/fleet", tab: "dispatch" },
+  { key: "transporters", title: "Transporters", path: "/transporters", tab: "dispatch" },
+  { key: "outstanding", title: "Outstanding", path: "/outstanding", tab: "finance" },
   { key: "role-admin", title: "Role administration", path: "/role-admin", tab: "settings" },
   { key: "opening-balances", title: "Opening balances", path: "/opening-balances", tab: "finance" },
   { key: "opening-import", title: "Import openings / jars", path: "/opening-import", tab: "finance" },
@@ -24,7 +27,7 @@ export const RECORD_MODULES = [
   { key: "scheme-report", title: "Scheme usage report", path: "/scheme-report", tab: "reports" },
   { key: "all-orders", title: "All orders", path: "/all-orders", tab: "all_orders" },
 ] as const;
-export function availableModules(tabs: Tabs) { return RECORD_MODULES.filter((module) => visible(tabs, module.tab) || (module.key === "receipts" && visible(tabs, "finance"))); }
+export function availableModules(tabs: Tabs) { return RECORD_MODULES.filter((module) => visible(tabs, module.tab) || (module.key === "receipts" && visible(tabs, "finance")) || (module.key === "transporters" && visible(tabs, "allocation"))); }
 export function TeamModules() {
   const { tabs } = useWorkspace();
   const modules = availableModules(tabs);

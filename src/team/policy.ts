@@ -74,6 +74,9 @@ export function canWorkArea(area: WorkArea, tabs: Tabs, permissions: string[]): 
 }
 
 export function mayOpenTeamPath(path: string, area: WorkArea | null, areas: WorkArea[], tabs: Tabs = {}): boolean {
+  if (path === "/prices") return visible(tabs, "prices");
+  if (path.startsWith("/transporters")) return visible(tabs, "dispatch") || visible(tabs, "allocation");
+  if (path === "/outstanding") return visible(tabs, "finance");
   if (path.startsWith("/fleet")) return visible(tabs, "dispatch");
   if (path.startsWith("/role-admin")) return visible(tabs, "settings");
   if (path === "/opening-import") return visible(tabs, "finance");
@@ -84,7 +87,7 @@ export function mayOpenTeamPath(path: string, area: WorkArea | null, areas: Work
   if (recordTab) return visible(tabs, recordTab);
   if (!area) return ["/", "/me", "/profile", "/alerts", "/pending-sync"].includes(path);
   if (path.startsWith("/new-order") || path === "/stores" || path.startsWith("/team/")) return area === "SALESMAN" || area === "ASM";
-  if (path.startsWith("/payments/")) return areas.includes("FINANCE");
+  if (path.startsWith("/payments/")) return visible(tabs, "finance");
   if (path.startsWith("/driver") || path === "/my-qr") return areas.includes("DRIVER") || path === "/my-qr";
   if (path.startsWith("/loader")) return areas.includes("LOADER");
   if (path.startsWith("/security")) return areas.includes("SECURITY");

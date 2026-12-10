@@ -1,5 +1,13 @@
 # Roadmap — Sunrich Team
 
+## Phase 4 — Remaining parity and release readiness
+- [x] Inspected all 24 accessible workspace projects, local configuration and Supabase access; no isolated Sunrich environment discovered, management access still refused. No production test transactions permitted.
+- [x] Added Outstanding, transporter directory/forms and dated-price history/actions; corrected proof permissions/fallback, stale transporter IDs, exact atomic bulk dispatch, answered ticket state and premature hidden-page queries. Remaining administration/document/request parity is explicitly partial in the Phase 4 report; no business writes submitted.
+- [x] 162 tests pass across 36 files; build OK. Nine fresh role logins; 60 loaded-state visits at 360/390/430/820px and 16 post-fix repeats, with no settled overflow/alerts/runtime errors. Offline/reconnect save state verified without submission.
+- [x] Delivered Phase 4 acceptance matrix and exact partial-workflow, staging, unavailable-role, language, Android and publishing limitations; full parity release is not recommended.
+- [ ] Isolated end-to-end transactions and backend write verification: blocked by missing staging access and authorized test fixtures.
+- [ ] Physical Android and unavailable roles: blocked by missing device and assigned accounts.
+
 ## Phase 3 — Close remaining CC gaps safely
 - [x] Checked accessible workspace projects and local QA/staging configuration; no isolated Sunrich environment was discovered. Supabase environment inspection is refused with SUPABASE_FORBIDDEN. Production lifecycle writes remain blocked.
 - [x] Compared CC source contracts and implemented bank upload/matching, cash/cheque actions, receipt cancellation/reallocation/history, opening imports/jars, invoice cancellation/notes, fleet records, role administration, customer statements, scheme drill-down and Excel/PDF/Tally exports. Full parity remains partial; commercial CRUD and other gaps are explicitly listed in the Phase 3 report. No business writes or schema changes were submitted.

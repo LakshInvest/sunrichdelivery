@@ -39,7 +39,7 @@ describe("Sunrich Team role policy", () => {
     expect(mayOpenTeamPath("/stores", "FINANCE", ["FINANCE"])).toBe(false);
     expect(mayOpenTeamPath("/stock", "FINANCE", ["FINANCE"])).toBe(false);
     expect(mayOpenTeamPath("/driver/trip-1", "FINANCE", ["FINANCE"])).toBe(false);
-    expect(mayOpenTeamPath("/payments/proof-1", "FINANCE", ["FINANCE"])).toBe(true);
+    expect(mayOpenTeamPath("/payments/proof-1", "FINANCE", ["FINANCE"], { finance: "view" })).toBe(true);
   });
 
   it("remembers a valid area and falls back to the first allowed area", () => {

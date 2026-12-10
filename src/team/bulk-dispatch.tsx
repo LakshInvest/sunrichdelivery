@@ -1,0 +1,33 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import type { TeamOrder } from "@/team/data";
+import { istToday } from "@/lib/ist";
+import { asRows, errorMessage, rpc, table } from "@/team/rpc";
+import { useWorkspace } from "@/team/workspace";
+import { canBulkDispatch, dispatchPayload, type DispatchFields } from "@/team/bulk-dispatch-policy";
+import { TeamButton, TeamError, TeamField, TeamInput, TeamSelect, useOnlineAction } from "@/team/shell";
+
+type Row = Record<string, unknown>;
+export function BulkDispatch({ orders, onSaved }: { orders: TeamOrder[]; onSaved: () => Promise<void> }) {
+  const { tabs, permissions } = useWorkspace();
+  const { online, requireOnline } = useOnlineAction();
+  const [open, setOpen] = useState(false);
+  const [fields, setFields] = useState<DispatchFields>({ unit_id: "", vehicle_id: null, vehicle_no: "", driver_user_id: null, driver_name: "", driver_mobile: "", transporter_id: null, lr_no: "" });
+  const [units, setUnits] = useState<Row[]>([]), [vehicles, setVehicles] = useState<Row[]>([]), [drivers, setDrivers] = useState<Row[]>([]), [transporters, setTransporters] = useState<Row[]>([]);
+  const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), [ready, setReady] = useState(false);
+  const [result, setResult] = useState<Row | null>(null);
+  const allowed = canBulkDispatch(tabs, permissions);
+  useEffect(() => { if (!open || !allowed) return; let alive = true; void Promise.all([
+    table("units").select("id,name").eq("can_dispatch", true).eq("is_active", true).order("name"),
+    table("vehicles").select("id,reg_no,ownership").eq("is_active", true).order("reg_no"),
+    table("transporters").select("id,name").eq("is_active", true).order("name"),
+  ]).then(([u, v, t]) => { if (u.error || v.error || t.error) throw u.error ?? v.error ?? t.error; if (!alive) return; const options = asRows(u.data); setUnits(options); setVehicles(asRows(v.data)); setTransporters(asRows(t.data)); const first = options.length === 1 ? options[0] : null; if (first) setFields(old => ({ ...old, unit_id: String(first["id"]) })); setReady(true); setError(null); }).catch(cause => { if (alive) setError(errorMessage(cause)); }); return () => { alive = false; }; }, [open, allowed]);
+  useEffect(() => { if (!fields.unit_id || !open) return; let alive = true; setDrivers([]); void rpc("cc_list_drivers", { p_unit_id: fields.unit_id, p_date: istToday() }).then(data => { if (alive) setDrivers(asRows(data)); }).catch(cause => { if (alive) setError(errorMessage(cause)); }); return () => { alive = false; }; }, [fields.unit_id, open]);
+  const save = async () => { if (!allowed || busy || !ready || !requireOnline() || !window.confirm(`Dispatch ${orders.length} selected orders?`)) return; setBusy(true); setError(null); try {
+    const answer = await rpc<Row>("cc_dispatch_orders", dispatchPayload(orders.map(o => o.id), fields)); setResult(answer);
+    // Keep the committed trip visible even if the queue refresh fails; never replay dispatch for a refresh error.
+    try { await onSaved(); } catch (cause) { setError(`Dispatch saved. Refresh failed: ${errorMessage(cause)}`); }
+  } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } };
+  if (!allowed || (!orders.length && !result)) return null;
+  return <section className="my-4 border-y border-border py-4">{result ? <><strong className="block">{String(result["trip_no"] ?? "Dispatch saved")}</strong><p className="mt-2 text-sm">Gate pass: {String(result["gate_pass"] ?? "—")}</p>{asRows(result["bills"]).map(b => <Link className="mt-3 flex min-h-11 items-center text-primary" key={String(b["invoice_id"])} to="/bills/$invoiceId" params={{ invoiceId: String(b["invoice_id"]) }}>{String(b["invoice_no"])} · {String(b["customer"] ?? "")}</Link>)}<TeamButton variant="outline" className="mt-3" onClick={() => { setResult(null); setOpen(false); }}>Done</TeamButton></> : !open ? <TeamButton className="w-full" onClick={() => setOpen(true)}>Bulk dispatch · {orders.length}</TeamButton> : <div className="grid gap-3"><TeamField label="Dispatch outlet"><TeamSelect value={fields.unit_id} onChange={e => setFields(old => ({ ...old, unit_id: e.target.value, driver_user_id: null, driver_name: "", driver_mobile: "" }))}><option value="">Choose outlet</option>{units.map(u => <option key={String(u["id"])} value={String(u["id"])}>{String(u["name"])}</option>)}</TeamSelect></TeamField><TeamField label="Vehicle number"><TeamInput list="bulk-vehicles" value={fields.vehicle_no} onChange={e => { const no = e.target.value.toUpperCase(); const vehicle = vehicles.find(v => v["reg_no"] === no); setFields(old => ({ ...old, vehicle_no: no, vehicle_id: vehicle && ["own", "owned", "company"].includes(String(vehicle["ownership"])) ? String(vehicle["id"]) : null })); }} /><datalist id="bulk-vehicles">{vehicles.map(v => <option key={String(v["id"])} value={String(v["reg_no"])} />)}</datalist></TeamField><TeamField label="Driver name"><TeamInput list="bulk-drivers" value={fields.driver_name} onChange={e => { const driver = drivers.find(d => d["full_name"] === e.target.value); setFields(old => ({ ...old, driver_name: e.target.value, driver_user_id: driver ? String(driver["user_id"]) : null, driver_mobile: driver ? String(driver["mobile"] ?? "") : old.driver_mobile })); }} /><datalist id="bulk-drivers">{drivers.map(d => <option key={String(d["user_id"])} value={String(d["full_name"])} />)}</datalist></TeamField><TeamField label="Driver mobile" optional><TeamInput inputMode="numeric" value={fields.driver_mobile} onChange={e => setFields(old => ({ ...old, driver_mobile: e.target.value.replace(/\D/g, "").slice(0, 10) }))} /></TeamField><TeamField label="Transporter" optional><TeamSelect value={fields.transporter_id ?? ""} onChange={e => setFields(old => ({ ...old, transporter_id: e.target.value || null }))}><option value="">None</option>{transporters.map(t => <option key={String(t["id"])} value={String(t["id"])}>{String(t["name"])}</option>)}</TeamSelect></TeamField><TeamField label="LR number" optional><TeamInput value={fields.lr_no} onChange={e => setFields(old => ({ ...old, lr_no: e.target.value }))} /></TeamField><div className="flex gap-3"><TeamButton variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</TeamButton><TeamButton disabled={busy || !online || !ready} onClick={() => void save()}>Dispatch {orders.length} orders</TeamButton></div></div>}{error && <TeamError message={error} />}</section>;
+}
