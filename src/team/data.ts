@@ -97,8 +97,9 @@ export function normalizeOrder(raw: Record<string, unknown>): TeamOrder {
 }
 
 export async function fetchOrder(orderId: string): Promise<TeamOrder> {
-  const { data, error } = await table("orders").select(ORDER_SELECT).eq("id", orderId).single();
+  const { data, error } = await table("orders").select(ORDER_SELECT).eq("id", orderId).maybeSingle();
   if (error) throw new Error(error.message);
+  if (!data) throw new Error("This order is not available to your account in its current stage. Return to your work queue.");
   return normalizeOrder(data as Record<string, unknown>);
 }
 
@@ -113,20 +114,30 @@ export const AREA_STATUSES: Partial<Record<WorkArea, string[]>> = {
 export async function fetchAreaOrders(area: WorkArea, unitIds: string[], allPlants: boolean, limit = 200): Promise<TeamOrder[]> {
   const plantParts = area === "DISPATCH" || area === "DELIVERY";
   if (plantParts && !allPlants && unitIds.length === 0) return [];
-  let query = table("orders").select(ORDER_SELECT).order("created_at", { ascending: false }).limit(limit);
-  query = plantParts ? query.not("parent_order_id", "is", null) : query.is("parent_order_id", null);
-  const statuses = AREA_STATUSES[area];
-  if (statuses) query = query.in("status", statuses);
-  if (plantParts && !allPlants) query = query.in("unit_id", unitIds);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return asRows<Record<string, unknown>>(data).map(normalizeOrder);
+  const rows: TeamOrder[] = [];
+  for (let offset = 0; ; offset += limit) {
+    let query = table("orders").select(ORDER_SELECT).order("created_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
+    query = plantParts ? query.not("parent_order_id", "is", null) : query.is("parent_order_id", null);
+    const statuses = AREA_STATUSES[area];
+    if (statuses) query = query.in("status", statuses);
+    if (plantParts && !allPlants) query = query.in("unit_id", unitIds);
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    const batch = asRows<Record<string, unknown>>(data);
+    rows.push(...batch.map(normalizeOrder));
+    if (batch.length < limit) return rows;
+  }
 }
 
 export async function fetchSalesOrders(limit = 200): Promise<TeamOrder[]> {
-  const { data, error } = await table("orders").select(ORDER_SELECT).is("parent_order_id", null).order("created_at", { ascending: false }).limit(limit);
-  if (error) throw new Error(error.message);
-  return asRows<Record<string, unknown>>(data).map(normalizeOrder);
+  const rows: TeamOrder[] = [];
+  for (let offset = 0; ; offset += limit) {
+    const { data, error } = await table("orders").select(ORDER_SELECT).is("parent_order_id", null).order("created_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
+    if (error) throw new Error(error.message);
+    const batch = asRows<Record<string, unknown>>(data);
+    rows.push(...batch.map(normalizeOrder));
+    if (batch.length < limit) return rows;
+  }
 }
 
 export async function fetchPaymentProofs(status = "pending"): Promise<PaymentProof[]> {
@@ -138,8 +149,9 @@ export async function fetchPaymentProofs(status = "pending"): Promise<PaymentPro
 }
 
 export async function fetchPaymentProof(id: string): Promise<PaymentProof> {
-  const { data, error } = await table("payment_proofs").select("*,customer:customers(id,business_name,contact_name,mobile),order:orders(id,order_no,business_name,customer_name,grand_total,payment_method)").eq("id", id).single();
+  const { data, error } = await table("payment_proofs").select("*,customer:customers(id,business_name,contact_name,mobile),order:orders(id,order_no,business_name,customer_name,grand_total,payment_method)").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
+  if (!data) throw new Error("This payment proof is not available to your account.");
   return data as PaymentProof;
 }
 
@@ -157,8 +169,9 @@ export async function fetchStores(query = "", memberId?: string): Promise<StoreR
 }
 
 export async function fetchStore(storeId: string): Promise<StoreRow> {
-  const { data, error } = await table("customers").select("*").eq("id", storeId).single();
+  const { data, error } = await table("customers").select("*").eq("id", storeId).maybeSingle();
   if (error) throw new Error(error.message);
+  if (!data) throw new Error("This customer is not available to your account.");
   return { ...data, business_name: data.business_name || data.contact_name } as StoreRow;
 }
 

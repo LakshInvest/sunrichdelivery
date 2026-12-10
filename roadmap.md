@@ -1,5 +1,11 @@
 # Roadmap — Sunrich Team
 
+## Mobile Command Center corrections
+- [x] Compared CC permissions, route modules, order/finance/stock/ticket contracts and product category relationships; corrected authorization, role loading/switching, header and real category labels.
+- [x] Corrected unauthorized navigation/actions, hidden-row errors, CC finance decisions, allocation aggregation, order pagination and upload waiting; added authorized customer/bill/receipt/ticket/report/all-order access. No financial, stock, order, schema or permission records changed.
+- [x] All 113 tests passed; nine supplied roles signed in, Manager switched seven areas, real catalogue names/filtering and phone/tablet/module reads verified. Full CC parity remains incomplete; detailed report lists missing workflows without claiming them complete.
+- [ ] Full existing test-order lifecycle verification awaits permission to advance MFOR/26-27/00001; OUTLET and physical Android checks await a suitable assigned account/device.
+
 ## Prompt-56/57 — One Sunrich Team app
 - [x] Rebranded visible app and Android name while preserving app id, backend URL, authentication, offline photos, push and legacy role flows; new Team web/icon artwork.
 - [x] Permission-driven Home / Work / Stores or Orders / Alerts / Me shell, role switching, global search, Indian formats, live refresh and offline action safeguards.

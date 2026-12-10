@@ -138,7 +138,11 @@
 .team-footer { flex: 0 0 auto; padding: 12px 16px; background: var(--card); border-top: 1px solid var(--border); }
 .team-footer > * { width: 100%; max-width: 62rem; margin-inline: auto; }
 .team-bottom-nav { flex: 0 0 auto; padding-bottom: max(env(safe-area-inset-bottom), 0px); }
-.team-role-switch { position: relative; margin-top: 8px; display: flex; min-height: 44px; align-items: center; gap: 8px; border-radius: 12px; background: oklch(1 0 0 / 10%); padding: 8px 12px; font-size: 13px; }
+.team-role-switch { position: relative; display: inline-flex; max-width: 100%; min-height: 40px; align-items: center; gap: 8px; cursor: pointer; }
+.team-role-switch > span { min-width: 0; overflow-wrap: anywhere; }
+.team-role-select { position: absolute; inset: 0; width: 100%; cursor: pointer; opacity: 0; color: var(--foreground); background: var(--card); }
+.team-role-select option { color: var(--foreground); background: var(--card); }
+.team-role-switch:focus-within { outline: 2px solid var(--aqua); outline-offset: 4px; }
 .team-icon-button { display: grid; min-height: 44px; min-width: 44px; place-items: center; border-radius: 12px; color: inherit; }
 .team-icon-button:hover { background: var(--accent); color: var(--accent-foreground); }
 .team-offline { display: flex; align-items: center; gap: 8px; background: var(--destructive); color: var(--destructive-foreground); padding: 10px 16px; font-size: 13px; font-weight: 600; }

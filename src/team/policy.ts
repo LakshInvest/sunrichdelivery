@@ -17,65 +17,73 @@ export const AREA_LABELS: Record<WorkArea, string> = {
   DIRECTOR: "Manager / Director",
 };
 
-const MANAGERS = new Set(["ADMIN", "DIRECTOR", "MANAGER", "SUPER_ADMIN"]);
 const AREA_ORDER: WorkArea[] = ["SALESMAN", "ASM", "SALES", "FINANCE", "ALLOCATION", "DISPATCH", "DELIVERY", "STOCK", "SECURITY", "DRIVER", "LOADER", "DIRECTOR"];
 
-function visible(tabs: Tabs, key: string): boolean {
+export function visible(tabs: Tabs, key: string): boolean {
   const value = tabs[key];
-  return value !== undefined && value !== "hidden";
+  return value === "view" || value === "edit" || value === "delete";
 }
 
 function anyPermission(permissions: Set<string>, values: string[]): boolean {
   return values.some((value) => permissions.has(value));
 }
 
-export function managerRoles(roles: string[]): boolean {
-  return roles.some((role) => MANAGERS.has(role.toUpperCase()));
-}
 
 export function availableAreas(input: { roles: string[]; permissions: string[]; tabs: Tabs; isSales?: boolean }): WorkArea[] {
   const roles = new Set(input.roles.map((r) => r.toUpperCase()));
   const permissions = new Set(input.permissions);
-  const manager = managerRoles(input.roles);
-  const outlet = roles.has("OUTLET");
   const areas = new Set<WorkArea>();
   if (roles.has("SALESMAN")) areas.add("SALESMAN");
   if (roles.has("ASM")) areas.add("ASM");
-  if (input.isSales && areas.size === 0) areas.add("SALESMAN");
-  if (manager) {
-    (["ASM", "SALES", "FINANCE", "ALLOCATION", "DISPATCH", "DELIVERY", "STOCK", "SECURITY", "DIRECTOR"] as WorkArea[]).forEach((area) => areas.add(area));
-  }
-  if (visible(input.tabs, "sales") || roles.has("SALES") || anyPermission(permissions, ["quotes:view", "quotes:edit"])) areas.add("SALES");
-  if (visible(input.tabs, "finance") || roles.has("FINANCE") || roles.has("ACCOUNTS") || anyPermission(permissions, ["finance:view", "finance:create", "finance:edit"])) areas.add("FINANCE");
-  if (visible(input.tabs, "allocation") || roles.has("ALLOCATION") || anyPermission(permissions, ["allocation:view", "allocation:create", "allocation:edit"])) areas.add("ALLOCATION");
-  if (visible(input.tabs, "dispatch") || visible(input.tabs, "plant-dispatch") || roles.has("DISPATCH") || outlet || anyPermission(permissions, ["dispatch:view", "dispatch:create", "dispatch:edit"])) areas.add("DISPATCH");
-  if (visible(input.tabs, "delivery") || roles.has("DELIVERY") || anyPermission(permissions, ["pod:create", "pod:view"])) areas.add("DELIVERY");
-  if (visible(input.tabs, "stock") || roles.has("STOCK") || outlet || anyPermission(permissions, ["stock:view", "stock:create", "stock:edit"])) areas.add("STOCK");
+  // CC tabs are authoritative. Role names and broad identity flags are not grants.
+  if (visible(input.tabs, "sales")) areas.add("SALES");
+  if (visible(input.tabs, "finance")) areas.add("FINANCE");
+  if (visible(input.tabs, "allocation")) areas.add("ALLOCATION");
+  if (visible(input.tabs, "dispatch")) areas.add("DISPATCH");
+  if (visible(input.tabs, "delivery")) areas.add("DELIVERY");
+  if (visible(input.tabs, "stock")) areas.add("STOCK");
   if (roles.has("DRIVER")) areas.add("DRIVER");
   if (roles.has("LOADER")) areas.add("LOADER");
   if (roles.has("SECURITY") || anyPermission(permissions, ["gate:create", "gate:view"])) areas.add("SECURITY");
-  if (visible(input.tabs, "dashboard") || roles.has("DIRECTOR") || anyPermission(permissions, ["reports:view"])) areas.add("DIRECTOR");
+  if (visible(input.tabs, "dashboard")) areas.add("DIRECTOR");
   return AREA_ORDER.filter((area) => areas.has(area));
 }
 
 export function preferredArea(areas: WorkArea[], saved: string | null): WorkArea | null {
-  return areas.find((area) => area === saved) ?? areas[0] ?? null;
+  return areas.find((area) => area === saved) ?? areas.find((area) => area === "DIRECTOR") ?? areas[0] ?? null;
 }
 
 export function canEditArea(area: WorkArea, permissions: string[], roles: string[]): boolean {
-  if (managerRoles(roles)) return true;
   const perms = new Set(permissions);
   const requirements: Partial<Record<WorkArea, string[]>> = {
     SALES: ["quotes:edit", "quotes:create"],
-    FINANCE: ["finance:edit", "finance:create", "credit:approve"],
+    FINANCE: ["finance:edit", "finance:create", "finance:approve"],
     ALLOCATION: ["allocation:edit", "allocation:create"],
     DISPATCH: ["dispatch:edit", "dispatch:create"],
     DELIVERY: ["pod:create", "dispatch:edit"],
-    STOCK: ["stock:edit", "stock:create", "stock:work"],
+    STOCK: ["stock:edit", "stock:create", "stock:work", "production:create"],
     SECURITY: ["gate:create"],
   };
-  const roleAllowed = (area === "SALES" && roles.includes("SALES")) || (area === "FINANCE" && ["FINANCE", "ACCOUNTS"].some((r) => roles.includes(r))) || (area === "ALLOCATION" && roles.includes("ALLOCATION")) || (["DISPATCH", "DELIVERY", "STOCK"].includes(area) && roles.includes(area)) || (area === "SECURITY" && roles.includes("SECURITY"));
-  return roleAllowed || (requirements[area] ?? []).some((p) => perms.has(p));
+  return (requirements[area] ?? []).some((p) => perms.has(p));
+}
+
+export function canWorkArea(area: WorkArea, tabs: Tabs, permissions: string[]): boolean {
+  const key = { SALES: "sales", FINANCE: "finance", ALLOCATION: "allocation", DISPATCH: "dispatch", DELIVERY: "delivery", STOCK: "stock" }[area as "SALES" | "FINANCE" | "ALLOCATION" | "DISPATCH" | "DELIVERY" | "STOCK"];
+  if (key && tabs[key] !== "edit" && tabs[key] !== "delete") return false;
+  return canEditArea(area, permissions, []);
+}
+
+export function mayOpenTeamPath(path: string, area: WorkArea | null, areas: WorkArea[], tabs: Tabs = {}): boolean {
+  const recordTab = path.startsWith("/tickets") ? "tickets" : path === "/customers" ? "customers" : path === "/bills" || path === "/receipts" ? "bills" : path === "/reports" ? "reports" : path === "/all-orders" ? "all_orders" : null;
+  if (recordTab) return visible(tabs, recordTab);
+  if (!area) return ["/", "/me", "/profile", "/alerts", "/pending-sync"].includes(path);
+  if (path.startsWith("/new-order") || path === "/stores" || path.startsWith("/team/")) return area === "SALESMAN" || area === "ASM";
+  if (path.startsWith("/payments/")) return areas.includes("FINANCE");
+  if (path.startsWith("/driver") || path === "/my-qr") return areas.includes("DRIVER") || path === "/my-qr";
+  if (path.startsWith("/loader")) return areas.includes("LOADER");
+  if (path.startsWith("/security")) return areas.includes("SECURITY");
+  if (path === "/stock") return area === "STOCK";
+  return true;
 }
 
 export function workPath(area: WorkArea): string {
@@ -94,4 +102,11 @@ export function thirdTab(area: WorkArea): "stores" | "orders" | null {
 
 export function isMoneyOrStatusArea(area: WorkArea): boolean {
   return ["SALES", "FINANCE", "ALLOCATION", "DISPATCH", "DELIVERY", "STOCK"].includes(area);
+}
+
+export function canDecideFinance(tabs: Tabs, permissions: string[]): boolean {
+  return canWorkArea("FINANCE", tabs, permissions) && permissions.some((p) => p === "finance:approve" || p === "finance:edit");
+}
+export function canRecordReceipt(tabs: Tabs, permissions: string[]): boolean {
+  return canWorkArea("FINANCE", tabs, permissions) && permissions.includes("finance:create");
 }

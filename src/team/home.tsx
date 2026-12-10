@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { CheckCircle2, Plus } from "lucide-react";
 import { useTeamAuth } from "@/lib/team-auth";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
@@ -64,6 +64,8 @@ function DirectorList({ title, rows, nameKey, valueKey, moneyValue, bars }: { ti
 }
 
 export function Approvals() {
+  const { permissions } = useWorkspace();
+  const allowed = permissions.includes("approvals:approve");
   const { copy } = useTeamCopy();
   const { online, requireOnline } = useOnlineAction();
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null);
@@ -72,8 +74,8 @@ export function Approvals() {
   const [busy, setBusy] = useState("");
   const load = useCallback(async () => { const { data, error: e } = await table("customers").select("id,business_name,contact_name,mobile,city,submitted_at").eq("status", "pending_approval").order("submitted_at", { ascending: true }).limit(30); if (e) setError(e.message); else { setRows((data ?? []) as Record<string, unknown>[]); setError(null); } }, []);
   useEffect(() => { void load(); }, [load]);
-  const act = async (id: string, approve: boolean) => { if (!requireOnline()) return; if (!approve && !reason[id]?.trim()) { setError(copy("reasonRequired")); return; } setBusy(id); try { await rpc(approve ? "approve_customer" : "reject_customer", approve ? { p_customer_id: id } : { p_customer_id: id, p_reason: reason[id]?.trim() }); await load(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(""); } };
-  return <section className="mt-6"><h2 className="mb-3 font-display text-lg font-bold">{copy("approvals")}</h2>{error && <TeamError message={error} onRetry={() => void load()} />}{rows === null && !error ? <TeamSkeleton rows={2} /> : rows?.length === 0 ? <TeamEmpty title={copy("noApprovals")} /> : <div className="grid gap-3">{rows?.map((row) => { const id = String(row["id"]); return <article key={id} className="team-card p-4"><p className="font-bold">{String(row["business_name"] ?? row["contact_name"] ?? "—")}</p><p className="mt-1 text-sm text-muted-foreground">{[row["mobile"], row["city"]].filter(Boolean).join(" · ")}</p><TeamTextarea className="mt-3 min-h-16" placeholder={copy("reason")} value={reason[id] ?? ""} onChange={(e) => setReason((old) => ({ ...old, [id]: e.target.value }))} /><div className="mt-3 grid grid-cols-2 gap-2"><TeamButton variant="outline" disabled={!online || busy === id} onClick={() => void act(id, false)}>{copy("reject")}</TeamButton><TeamButton disabled={!online || busy === id} onClick={() => void act(id, true)}>{copy("approve")}</TeamButton></div></article>; })}</div>}</section>;
+  const act = async (id: string, approve: boolean) => { if (!allowed || !requireOnline()) return; if (!approve && !reason[id]?.trim()) { setError(copy("reasonRequired")); return; } setBusy(id); try { await rpc(approve ? "approve_customer" : "reject_customer", approve ? { p_customer_id: id } : { p_customer_id: id, p_reason: reason[id]?.trim() }); await load(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(""); } };
+  return <section className="mt-6"><h2 className="mb-3 font-display text-lg font-bold">{copy("approvals")}</h2>{error && <TeamError message={error} onRetry={() => void load()} />}{rows === null && !error ? <TeamSkeleton rows={2} /> : rows?.length === 0 ? <TeamEmpty title={copy("noApprovals")} /> : <div className="grid gap-3">{rows?.map((row) => { const id = String(row["id"]); return <article key={id} className="team-card p-4"><p className="font-bold">{String(row["business_name"] ?? row["contact_name"] ?? "—")}</p><p className="mt-1 text-sm text-muted-foreground">{[row["mobile"], row["city"]].filter(Boolean).join(" · ")}</p><TeamTextarea className="mt-3 min-h-16" placeholder={copy("reason")} value={reason[id] ?? ""} onChange={(e) => setReason((old) => ({ ...old, [id]: e.target.value }))} /><div className="mt-3 grid grid-cols-2 gap-2"><TeamButton variant="outline" disabled={!allowed || !online || busy === id} onClick={() => void act(id, false)}>{copy("reject")}</TeamButton><TeamButton disabled={!allowed || !online || busy === id} onClick={() => void act(id, true)}>{copy("approve")}</TeamButton></div></article>; })}</div>}</section>;
 }
 
 function QueueHome({ area }: { area: "SALES" | "FINANCE" | "ALLOCATION" | "DISPATCH" | "DELIVERY" }) {
@@ -90,8 +92,7 @@ function QueueHome({ area }: { area: "SALES" | "FINANCE" | "ALLOCATION" | "DISPA
 }
 
 function LegacyHome({ area }: { area: "DRIVER" | "LOADER" | "SECURITY" | "STOCK" }) {
-  const { copy } = useTeamCopy();
-  return <TeamShell title={copy("home")} search={area === "STOCK"}><section className="team-card p-5"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-success/10"><CheckCircle2 className="h-7 w-7 text-success" /></span><h2 className="mt-4 font-display text-xl font-bold">{copy(`area.${area}`) === `area.${area}` ? area : copy(`area.${area}`)}</h2><p className="mt-2 text-sm text-muted-foreground">{copy("emptyQueueBody")}</p><Link to={workPath(area) as never} className="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">{copy("work")}</Link></section></TeamShell>;
+  return <Navigate to={workPath(area) as never} replace />;
 }
 
 export function TeamHome() {

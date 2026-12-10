@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/l10n";
 import { useTeamAuth } from "@/lib/team-auth";
 import { AvatarLink } from "@/components/team/ui";
-import { TeamBottomNav } from "@/team/shell";
+import { RoleSwitcher, TeamBottomNav } from "@/team/shell";
 
 const locales = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" } as const;
 
@@ -68,8 +68,9 @@ export function HomeScreen({ role, menu, stats, children, action, tabs }: { role
         <header className={`home-hero ${stats ? "pb-20" : "pb-7"}`}>
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-aqua">{role}</p>
-              <h1 className="mt-1 break-words font-display text-xl font-bold leading-tight">{t("home.greeting", { name: staff?.fullName?.split(" ")[0] ?? "" })}</h1>
+              <p className="text-xs font-bold uppercase text-aqua">SUNRICH TEAM</p>
+              <h1><RoleSwitcher dashboard /></h1>
+              <p className="mt-1 text-sm">{t("home.greeting", { name: staff?.fullName?.split(" ")[0] ?? "" })}</p>
               <p className="mt-1 break-words text-sm opacity-80">{[unit, date].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">{menu}</div>

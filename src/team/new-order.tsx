@@ -10,6 +10,7 @@ import { fetchStores, type StoreRow } from "@/team/data";
 import { asRows, errorMessage, rpc, table } from "@/team/rpc";
 import { TeamButton, TeamChips, TeamEmpty, TeamError, TeamField, TeamInput, TeamShell, TeamSkeleton, TeamTextarea, useOnlineAction } from "@/team/shell";
 import { useWorkspace } from "@/team/workspace";
+import { catalogueFilters, categoryKey, type ProductCategory } from "@/team/catalogue";
 import type { Lang } from "@/lib/l10n";
 
 export type CatalogueProduct = { id: string; name: string; name_hi: string | null; name_mr: string | null; pack_label: string | null; pack_label_hi: string | null; pack_label_mr: string | null; category_id: string | null; category_code: string | null; image_url: string | null; price: number | null; pickup_price: number | null; delivered_price: number | null; default_delivery_mode: string | null; units_per_sell_unit: number | null; volume_ml: number | null; min_order_qty: number; max_order_qty: number | null; sort_order: number; can_order: boolean };
@@ -82,13 +83,24 @@ export function CatalogueStep() {
   const draft = useOrderDraft();
   const navigate = useNavigate();
   const [category, setCategory] = useState("all");
+  const [categoryRows, setCategoryRows] = useState<ProductCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  useEffect(() => { if (!draft.store) { void navigate({ to: "/new-order", replace: true }); return; } setLoading(true); void rpc("my_catalogue").then((data) => { draft.setProducts(asRows<CatalogueProduct>(data)); setError(null); }).catch((cause) => setError(errorMessage(cause))).finally(() => setLoading(false)); }, [draft.store?.id]);
-  const categories = useMemo(() => [...new Map(draft.products.map((product) => [product.category_id || product.category_code || "other", product.category_id || product.category_code || "other"])).values()], [draft.products]);
-  const visible = draft.products.filter((product) => category === "all" || (product.category_id || product.category_code || "other") === category);
+  useEffect(() => {
+    if (!draft.store) { void navigate({ to: "/new-order", replace: true }); return; }
+    let alive = true;
+    setLoading(true); setCategory("all");
+    void Promise.all([rpc("my_catalogue"), table("product_categories").select("id,code,name,name_hi,name_mr").eq("is_active", true).order("sort_order").limit(500)]).then(([data, categories]) => {
+      if (!alive) return;
+      if (categories.error) throw categories.error;
+      draft.setProducts(asRows<CatalogueProduct>(data)); setCategoryRows((categories.data ?? []) as ProductCategory[]); setError(null);
+    }).catch((cause) => { if (alive) setError(errorMessage(cause)); }).finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [draft.store?.id]);
+  const categories = useMemo(() => catalogueFilters(draft.products, categoryRows, lang, copy("other")), [draft.products, categoryRows, lang, copy]);
+  const visible = draft.products.filter((product) => category === "all" || categoryKey(product) === category);
   const count = Object.values(draft.cart).reduce((sum, qty) => sum + qty, 0);
-  return <TeamShell title={draft.store?.business_name || copy("catalogue")} back active="stores" footer={<TeamButton className="w-full" disabled={!count} onClick={() => void navigate({ to: "/new-order/review" })}>{copy("reviewOrder")} · {boxLabel(count, lang)}</TeamButton>}>{(error || draft.error) && <TeamError message={error || draft.error || ""} />}{categories.length > 1 && <div className="mb-4"><TeamChips value={category} onChange={setCategory} items={[{ value: "all", label: copy("all") }, ...categories.map((value) => ({ value, label: value }))]} /></div>}{loading ? <TeamSkeleton rows={5} /> : <div className="grid gap-3 sm:grid-cols-2">{visible.map((product) => <ProductCard key={product.id} product={product} qty={draft.cart[product.id] ?? 0} setQty={(qty) => draft.setQty(product.id, qty)} lang={lang} />)}</div>}{!loading && visible.length === 0 && <TeamEmpty title={copy("noResults")} />}</TeamShell>;
+  return <TeamShell title={draft.store?.business_name || copy("catalogue")} back active="stores" footer={<TeamButton className="w-full" disabled={!count} onClick={() => void navigate({ to: "/new-order/review" })}>{copy("reviewOrder")} · {boxLabel(count, lang)}</TeamButton>}>{(error || draft.error) && <TeamError message={error || draft.error || ""} />}{categories.length > 1 && <div className="mb-4"><TeamChips value={category} onChange={setCategory} items={[{ value: "all", label: copy("all") }, ...categories]} /></div>}{loading ? <TeamSkeleton rows={5} /> : <div className="grid gap-3 sm:grid-cols-2">{visible.map((product) => <ProductCard key={product.id} product={product} qty={draft.cart[product.id] ?? 0} setQty={(qty) => draft.setQty(product.id, qty)} lang={lang} />)}</div>}{!loading && visible.length === 0 && <TeamEmpty title={copy("noResults")} />}</TeamShell>;
 }
 
 function ProductCard({ product, qty, setQty, lang }: { product: CatalogueProduct; qty: number; setQty: (qty: number) => void; lang: Lang }) {

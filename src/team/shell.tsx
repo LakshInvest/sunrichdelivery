@@ -3,11 +3,13 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Bell, ChevronDown, ClipboardList, Home, RefreshCw, Search, ShoppingBag, Store, UserRound, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { useTeamAuth } from "@/lib/team-auth";
-import { SyncBadge } from "@/components/team/ui";
+import { SyncBadge, usePhotoUploading } from "@/components/team/ui";
+import { Button } from "@/components/ui/button";
 import { useTeamCopy } from "@/team/copy";
 import { AREA_LABELS, thirdTab, workPath, type WorkArea } from "@/team/policy";
 import { useActiveUnit, useWorkspace } from "@/team/workspace";
 import { globalSearch, fetchNotices, type SearchResult } from "@/team/data";
+import { TeamModules } from "@/team/modules";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 export function useOnlineAction() {
@@ -44,18 +46,21 @@ export function TeamBottomNav({ active }: { active?: string }) {
   })}</div></nav>;
 }
 
-export function RoleSwitcher() {
+export function RoleSwitcher({ dashboard = false }: { dashboard?: boolean }) {
   const { copy } = useTeamCopy();
   const { areas, activeArea, setActiveArea } = useWorkspace();
-  const { label } = useActiveUnit();
+  const navigate = useNavigate();
   if (!activeArea) return null;
-  return <label className="team-role-switch"><span className="sr-only">{copy("workingAs")}</span><span className="min-w-0 flex-1 truncate"><span className="mr-1 opacity-70">{copy("workingAs")}:</span><strong>{copy(`area.${activeArea}`) === `area.${activeArea}` ? AREA_LABELS[activeArea] : copy(`area.${activeArea}`)}</strong>{label && <span className="opacity-75"> · {label}</span>}</span>{areas.length > 1 && <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />}{areas.length > 1 && <select value={activeArea} onChange={(event) => setActiveArea(event.target.value as WorkArea)} className="absolute inset-0 cursor-pointer opacity-0" aria-label={copy("workingAs")}>{areas.map((area) => <option key={area} value={area}>{AREA_LABELS[area]}</option>)}</select>}</label>;
+  const name = copy(`area.${activeArea}`);
+  const label = name === `area.${activeArea}` ? AREA_LABELS[activeArea] : name;
+  return <label className="team-role-switch"><span className="font-display text-xl font-bold">{label}{dashboard ? " Dashboard" : ""}</span>{areas.length > 1 && <><ChevronDown className="h-5 w-5 shrink-0" aria-hidden /><select value={activeArea} onChange={(event) => { setActiveArea(event.target.value as WorkArea); void navigate({ to: "/" }); }} className="team-role-select" aria-label={copy("workingAs")}>{areas.map((area) => <option key={area} value={area}>{AREA_LABELS[area]}</option>)}</select></>}</label>;
 }
 
 export function TeamShell({ title, children, active = "home", onRefresh, back, footer, search }: { title: string; children: ReactNode; active?: string; onRefresh?: () => void | Promise<void>; back?: boolean; footer?: ReactNode; search?: boolean }) {
   const { staff } = useTeamAuth();
   const { copy } = useTeamCopy();
   const { error: workspaceError, refresh } = useWorkspace();
+  const { label: scopeLabel } = useActiveUnit();
   const navigate = useNavigate();
   const { online } = useOnlineAction();
   const scroll = useRef<HTMLDivElement>(null);
@@ -71,11 +76,11 @@ export function TeamShell({ title, children, active = "home", onRefresh, back, f
       <header className="team-header">
         <div className="flex min-h-12 items-center gap-2">
           {back && <button type="button" className="team-icon-button -ml-2" onClick={() => window.history.length > 1 ? window.history.back() : void navigate({ to: "/" })} aria-label={copy("back")}><ArrowLeft className="h-5 w-5" /></button>}
-          <div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-[0.16em] text-aqua">{copy("appName")}</p><h1 className="truncate font-display text-xl font-bold">{title}</h1></div>
+          <div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-[0.16em] text-aqua">{copy("appName")}</p>{back ? <h1 className="truncate font-display text-xl font-bold">{title}</h1> : <h1><RoleSwitcher dashboard={active === "home"} /></h1>}{!back && scopeLabel && <p className="mt-1 truncate text-xs opacity-80">{scopeLabel}</p>}{!back && active !== "home" && <p className="mt-1 text-sm opacity-90">{title}</p>}</div>
+          <TeamModules />
           <SyncBadge />
           {onRefresh && <button type="button" className="team-icon-button hidden sm:grid" onClick={() => void doRefresh()} aria-label={copy("refresh")}><RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} /></button>}
         </div>
-        {!back && <RoleSwitcher />}
       </header>
       {!online && <div className="team-offline" role="status"><WifiOff className="h-4 w-4 shrink-0" />{copy("offline")}</div>}
       {workspaceError && <div className="mx-4 mt-3"><TeamError message={workspaceError} onRetry={() => void refresh()} /></div>}
@@ -120,7 +125,9 @@ export function TeamEmpty({ title, body }: { title: string; body?: string }) {
 
 export function TeamButton({ children, onClick, disabled, variant = "primary", type = "button", className = "" }: { children: ReactNode; onClick?: () => void; disabled?: boolean; variant?: "primary" | "secondary" | "outline" | "danger" | "ghost"; type?: "button" | "submit"; className?: string }) {
   const styles = { primary: "bg-primary text-primary-foreground shadow-soft", secondary: "bg-secondary/12 text-primary", outline: "border border-border bg-card text-foreground", danger: "bg-destructive text-destructive-foreground", ghost: "text-primary" };
-  return <button type={type} onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl px-4 text-sm font-bold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}>{children}</button>;
+  const uploading = usePhotoUploading();
+  const waiting = uploading && (variant === "primary" || variant === "danger");
+  return <Button type={type} onClick={onClick} disabled={disabled || waiting} className={`min-h-12 whitespace-normal rounded-xl px-4 text-sm font-bold ${styles[variant]} ${className}`}>{children}</Button>;
 }
 
 export function TeamField({ label, children, optional }: { label: string; children: ReactNode; optional?: boolean }) {

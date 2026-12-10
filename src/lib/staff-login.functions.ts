@@ -491,16 +491,17 @@ export const staffVerifyOtp = createServerFn({ method: "POST" })
 export const myRoleCodes = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<string[]> => {
-    const supabaseAdmin = await adminClient();
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await context.supabase
       .from("user_roles")
-      .select("roles(code)")
+      .select("roles(code,is_active,app)")
       .eq("user_id", context.userId);
     if (error) {
       console.error("[myRoleCodes] failed", error.message);
-      return [];
+      throw new Error("Could not load your assigned roles. Please retry.");
     }
-    return (data ?? [])
-      .map((r) => (r as { roles?: { code: string } | null }).roles?.code)
-      .filter((c): c is string => Boolean(c));
+    return (data ?? []).flatMap((row) => {
+      const relation = (row as unknown as { roles: { code: string; is_active: boolean; app: string } | { code: string; is_active: boolean; app: string }[] | null }).roles;
+      const roles = Array.isArray(relation) ? relation : relation ? [relation] : [];
+      return roles.filter((role) => role.is_active && ["cc", "team"].includes(role.app)).map((role) => role.code);
+    });
   });

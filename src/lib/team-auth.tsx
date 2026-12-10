@@ -24,6 +24,7 @@ export type SignInResult = { ok: true } | { ok: false; code: string; attemptsLef
 type AuthCtx = {
   ready: boolean;
   staff: Staff | null;
+  error: string | null;
   signIn: (mobile: string, pin: string) => Promise<SignInResult>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -32,6 +33,7 @@ type AuthCtx = {
 const Ctx = createContext<AuthCtx>({
   ready: false,
   staff: null,
+  error: null,
   signIn: async () => ({ ok: false, code: "login_failed" }),
   signOut: async () => {},
   refresh: async () => {},
@@ -42,6 +44,7 @@ const LANGS = new Set(["en", "hi", "mr"]);
 export function TeamAuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [staff, setStaff] = useState<Staff | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadStaff = useCallback(async (userId: string): Promise<Staff | null> => {
     if (!navigator.onLine) return readDisplayStaff<Staff>(userId);
@@ -54,6 +57,8 @@ export function TeamAuthProvider({ children }: { children: ReactNode }) {
       supabase.rpc("my_permissions"),
       myRoleCodes(),
     ]);
+    if (profileRes.error) throw new Error(profileRes.error.message);
+    if (permRes.error) throw new Error(permRes.error.message);
     const p = profileRes.data;
     if (!p) return null;
     const roles = roleCodes;
@@ -98,14 +103,14 @@ export function TeamAuthProvider({ children }: { children: ReactNode }) {
       }
       if (!cancelled) setReady(true);
     };
-    void boot();
+    void boot().catch((cause: unknown) => { if (!cancelled) { setError(cause instanceof Error ? cause.message : "Could not load your account."); setReady(true); } });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event: string) => {
       if (event === "SIGNED_OUT") setStaff(null);
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
         void supabase.auth.getSession().then(({ data: d }: { data: { session: { user?: { id: string } } | null } }) => {
           const uid = d.session?.user?.id;
-          if (uid) void (async()=>{if(event==='SIGNED_IN'&&navigator.onLine)await supabase.rpc('record_login',{p_login_method:'pin',p_user_agent:navigator.userAgent});bindQueueUser(uid);const s=await loadStaff(uid);if(s)setStaff(s);})();
+          if (uid) void (async()=>{if(event==='SIGNED_IN'&&navigator.onLine)await supabase.rpc('record_login',{p_login_method:'pin',p_user_agent:navigator.userAgent});bindQueueUser(uid);const s=await loadStaff(uid);if(s){setStaff(s);setError(null);}})().catch((cause: unknown) => { setError(cause instanceof Error ? cause.message : "Could not load your account."); });
         });
       }
     });
@@ -140,6 +145,7 @@ export function TeamAuthProvider({ children }: { children: ReactNode }) {
       const s = await loadStaff(res.staff.id);
       if (!s) return { ok: false, code: "verify_failed" };
       setStaff(s);
+      setError(null);
       bindQueueUser(s.id);
       return { ok: true };
     },
@@ -164,11 +170,10 @@ export function TeamAuthProvider({ children }: { children: ReactNode }) {
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user?.id;
     if (!uid) return;
-    const s = await loadStaff(uid);
-    setStaff(s);
+    try { const s = await loadStaff(uid); setStaff(s); setError(null); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load your account."); }
   }, [loadStaff]);
 
-  const value = useMemo<AuthCtx>(() => ({ ready, staff, signIn, signOut, refresh }), [ready, staff, signIn, signOut, refresh]);
+  const value = useMemo<AuthCtx>(() => ({ ready, staff, error, signIn, signOut, refresh }), [ready, staff, error, signIn, signOut, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
